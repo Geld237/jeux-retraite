@@ -1,0 +1,22 @@
+# On joue à quoi ? / What shall we play?
+
+19 jeux pour une retraite entre amis, en français et en anglais, avec trois niveaux de difficulté.
+La page d'accueil classe les jeux selon votre nombre et par rubrique.
+
+## Mettre en ligne avec GitHub Pages
+
+1. Créez un dépôt public sur GitHub.
+2. Envoyez à la racine : `index.html`, `contenu.js`, `jeux.js`, `sw.js` et `README.md`.
+3. Dans **Settings > Pages**, choisissez **Deploy from a branch**, la branche `main` et le dossier `/ (root)`, puis enregistrez.
+4. L'adresse s'affiche sur cette même page une fois la publication terminée.
+
+Chaque jeu a son propre lien : ajoutez son nom à l'adresse, par exemple `#pharisien`, `#quiz` ou `#ange`.
+
+## Jouer sans réseau
+
+Ouvrez le lien une fois avec du réseau sur chaque téléphone. Le site fonctionne ensuite hors ligne.
+Les prénoms et les scores restent sur le téléphone utilisé.
+
+## Modifier le contenu
+
+Tout est dans `contenu.js`, au format `français|anglais`. L'ordre de la liste `JEUX` est le classement.
