@@ -1,8 +1,8 @@
 // Garde tous les jeux disponibles sans réseau après une première visite.
-const CACHE = "jeux-retraite-1";
-const FICHIERS = ["./", "./index.html", "./contenu.js", "./jeux.js"];
+const CACHE = "jeux-retraite-2";
+const FICHIERS = ["./", "./index.html", "./contenu.js", "./camfranglais.js", "./jeux.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
-self.addEventListener("activate", e => e.waitUntil(caches.delete("le-pharisien").then(() => self.clients.claim())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x === "le-pharisien" || (x.startsWith("jeux-retraite-") && x !== CACHE)).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 // Réseau d'abord, pour recevoir les mises à jour ; copie locale sinon.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope)) return;

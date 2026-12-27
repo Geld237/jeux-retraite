@@ -51,11 +51,11 @@ details p,details li{margin-bottom:10px}
 .role{color:var(--or);font-weight:800;text-align:right}
 
 #app{max-width:600px}
-.haut{min-height:44px}
+.haut{min-height:44px;flex-wrap:wrap;gap:0 6px}
 .retour{color:var(--coton);font-weight:800;padding:10px 0;text-underline-offset:4px}
 a:focus-visible{outline:3px solid var(--or);outline-offset:3px}
-.langue{display:flex;gap:4px;margin-left:auto}
-.langue button{min-height:44px;padding:6px 12px;background:transparent;font-size:16px}
+.langue{display:flex;gap:0;margin-left:auto}
+.langue button{min-height:44px;padding:6px;background:transparent;font-size:15px}
 .langue [aria-pressed=true]{background:var(--deep);color:var(--or)}
 #app h1{font-size:clamp(38px,11vw,60px);overflow-wrap:break-word}
 #app h3{margin-top:10px}
@@ -87,6 +87,7 @@ dt{font-weight:800}dd{margin:0}
 <body>
 <main id="app"></main>
 <script src="contenu.js"></script>
+<script src="camfranglais.js"></script>
 <script src="jeux.js"></script>
 </body>
 </html>

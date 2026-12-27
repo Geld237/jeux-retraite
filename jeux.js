@@ -9,7 +9,9 @@ let S = {lang:/^fr/i.test(navigator.language || "fr") ? 0 : 1, n:25, cat:"tous",
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE)) || {}); } catch (e) {}
 let msg = "", montre = false, choix = null;
 
-const L = s => { const p = s.split("|"); return S.lang ? p[1] ?? p[0] : p[0].replace(/ ([?!:»])/g, "\u00a0$1"); };
+// 0 = français, 1 = anglais, 2 = camfranglais (repli sur le français)
+const base = () => S.lang === 1 ? 1 : 0;
+const L = s => { const p = s.split("|"); return S.lang === 1 ? p[1] ?? p[0] : (S.lang === 2 && typeof CFG !== "undefined" && CFG[p[0].trim()] || p[0]).replace(/ ([?!:»])/g, "\u00a0$1"); };
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} };
 const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const has = n => Math.floor(Math.random() * n);
@@ -129,8 +131,8 @@ const E = {
     },
     vue(G) {
       if (G.phase === "fin") return finEq(G);
-      const {q, o, pts} = G.q[G.i], c = q.split("|"), reps = c[2 + S.lang].split("/"), r = G.rep;
-      return `<div class="ligne"><span>${L("Équipe|Team")} ${G.i % G.sc.length + 1}</span><span>${G.i + 1}/${G.q.length}, ${pts} pt${pts > 1 ? "s" : ""}</span></div><h2>${esc(c[S.lang])}</h2><div class="reps">${o.map(k => `<button data-a="repondre" data-v="${k}" class="${r === null ? "" : k === 0 ? "juste" : k === r ? "faux" : "eteint"}" ${r === null ? "" : "disabled"}>${esc(reps[k])}</button>`).join("")}</div>${r === null ? "" : `<p role="status"><b>${r === 0 ? L("Bonne réponse !|Correct!") : L("Raté. La bonne réponse est en jaune.|Wrong. The right answer is in yellow.")}</b> ${esc(c[4 + S.lang])}</p><div class="bas">${bt("question", G.i + 1 < G.q.length ? "Question suivante|Next question" : "Voir les scores|See the scores")}</div>`}`;
+      const {q, o, pts} = G.q[G.i], c = q.split("|"), reps = c[2 + base()].split("/"), r = G.rep;
+      return `<div class="ligne"><span>${L("Équipe|Team")} ${G.i % G.sc.length + 1}</span><span>${G.i + 1}/${G.q.length}, ${pts} pt${pts > 1 ? "s" : ""}</span></div><h2>${esc(c[base()])}</h2><div class="reps">${o.map(k => `<button data-a="repondre" data-v="${k}" class="${r === null ? "" : k === 0 ? "juste" : k === r ? "faux" : "eteint"}" ${r === null ? "" : "disabled"}>${esc(reps[k])}</button>`).join("")}</div>${r === null ? "" : `<p role="status"><b>${r === 0 ? L("Bonne réponse !|Correct!") : L("Raté. La bonne réponse est en jaune.|Wrong. The right answer is in yellow.")}</b> ${esc(c[4 + base()])}</p><div class="bas">${bt("question", G.i + 1 < G.q.length ? "Question suivante|Next question" : "Voir les scores|See the scores")}</div>`}`;
     }
   },
   cartes: {
@@ -166,7 +168,7 @@ const E = {
   ange: {
     debut: () => {
       const l = mel(S.noms.ange), m = tirer("ange", 99);
-      S.ange = l.map((a, i) => ({a, b:l[(i + 1) % l.length], m:m[i % m.length], vu:false})).sort((x, y) => x.a.localeCompare(y.a));
+      orga = false; S.ange = l.map((a, i) => ({a, b:l[(i + 1) % l.length], m:m[i % m.length], vu:0})).sort((x, y) => x.a.localeCompare(y.a));
       return {qui:null};
     },
     vue(G) {
@@ -174,7 +176,7 @@ const E = {
       if (G.revele) return `<h2>${L("Qui veillait sur qui|Who looked after whom")}</h2><ul class="liste">${t.map(x => `<li><span>${esc(x.a)}</span><span class="role">${esc(x.b)}</span></li>`).join("")}</ul><div class="bas">${bt("accueil", "Accueil|Home", "doux")}</div>`;
       if (G.qui === null) return `<h2>${L("Touche ton prénom|Tap your name")}</h2><p>${L("Seulement le tien. Tu peux revenir le lire plus tard.|Only yours. You can come back and read it later.")} ${t.filter(x => x.vu).length}/${t.length} ${L("ont lu leur carte|have read their card")}.</p><div class="votes">${t.map((x, i) => `<button data-a="anqui" data-v="${i}" class="${x.vu ? "eteint" : ""}">${esc(x.a)}</button>`).join("")}</div><div class="bas">${bt("anfin", "Révéler à la fin du séjour|Reveal at the end of the stay", "doux")}</div>`;
       const x = t[G.qui];
-      return `<h2>${esc(x.a)}</h2>${montre ? `<div class="carte face"><div>${L("Tu veilles sur|You look after")}<strong>${esc(x.b)}</strong><p>${L("Ta mission|Your mission")} : ${esc(L(x.m))}.</p></div></div><div class="bas">${bt("ancache", "J’ai lu, je cache|Read it, hide")}</div>` : `<button class="carte ndop" data-a="montrer"><span>${L("Toucher pour lire en secret|Tap to read in secret")}</span></button><div class="bas">${bt("ancache", "Ce n’est pas moi|That’s not me", "doux")}</div>`}`;
+      return `<h2>${esc(x.a)}</h2>${montre ? `<div class="carte face"><div>${L("Tu veilles sur|You look after")}<strong>${esc(x.b)}</strong><p>${L("Ta mission|Your mission")} : ${esc(L(x.m))}.</p></div></div><div class="bas">${bt("ancache", "J’ai lu, je cache|Read it, hide")}</div>` : `${+x.vu ? `<p>${L("Carte déjà lue|Card already read")} : ${+x.vu} ×. ${L("Si ce n’est pas toi, préviens l’organisateur.|If that wasn’t you, tell the organizer.")}</p>` : ""}<button class="carte ndop" data-a="anvoir"><span>${L("Toucher pour lire en secret|Tap to read in secret")}</span></button><div class="bas">${bt("ancache", "Ce n’est pas moi|That’s not me", "doux")}</div>`}`;
     }
   },
   chasse: { debut: () => ({}), vue: () => "" },
@@ -212,8 +214,14 @@ function phSuite(G) {
 }
 function regleRoles() { const n = S.noms.pharisien.length; [S.nP, S.nE] = n < 5 ? [1, 0] : n < 7 ? [1, 1] : n < 10 ? [1, 2] : [2, 2]; }
 
+/* ---------- version papier ---------- */
+// Pas de papier quand la liste dévoilerait les mots, les réponses ou les missions.
+const PAPIER = ["quisuisje", "chasse", "verites", "coeur", "connais", "quideux", "temoignages", "relais", "karaoke"];
+const SECRET = ["quisuisje", "chasse"];
+let orga = false;
+
 /* ---------- pages ---------- */
-const langue = () => `<div class="langue" role="group" aria-label="Langue / Language">${["Français", "English"].map((l, i) => `<button data-a="lang" data-v="${i}" aria-pressed="${S.lang === i}">${l}</button>`).join("")}</div>`;
+const langue = () => `<div class="langue" role="group" aria-label="Langue / Language">${["Français", "English", "Camfranglais"].map((l, i) => `<button data-a="lang" data-v="${i}" aria-pressed="${S.lang === i}">${l}</button>`).join("")}</div>`;
 const rang = (j, i) => `<li><a href="#${j.id}">${i === null ? "" : `<b class="rang">${i + 1}</b>`}<span><strong>${esc(L(j.nom))}</strong><span>${esc(L(j.pitch))}</span><small>${esc(config(j))} ${j.duree}${/h/.test(j.duree) ? "" : " min"}.</small></span></a></li>`;
 function accueil() {
   const l = JEUX.filter(j => S.cat === "tous" || j.cats.includes(S.cat)), bons = l.filter(j => ok(j) || (S.cat === "couple" && j.mode === "couple")), autres = l.filter(j => !bons.includes(j));
@@ -228,7 +236,7 @@ function fiche(j) {
   const m = j.moteur, noms = S.noms[j.id] || [], parNoms = m === "pharisien" || m === "ange";
   const maxImp = Math.max(1, Math.floor((noms.length - 1) / 2)), assez = !parNoms || noms.length >= 3;
   const cfg = [["Joueurs|Players", config(j)], ["Durée|Time", j.duree + (/h/.test(j.duree) ? "" : " min")], ["Matériel|You need", L(j.mat)], ["À préparer|To prepare", L(j.prep)]];
-  return `<div class="ligne haut"><a href="#" class="retour">${L("Tous les jeux|All games")}</a>${langue()}</div><h1>${esc(L(j.nom))}</h1><p>${esc(L(j.pitch))}</p>
+  return `<div class="ligne haut"><a href="#" class="retour">${L("Accueil|Home")}</a>${langue()}</div><h1>${esc(L(j.nom))}</h1><p>${esc(L(j.pitch))}</p>
   <h3>${L("Configuration pour|Setup for")} ${j.mode === "couple" ? 2 : S.n}</h3><dl>${cfg.map(([a, b]) => `<div><dt>${L(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
   <h3>${L("Les règles|Rules")}</h3><ol class="regles">${j.regles.map(r => `<li>${esc(L(r))}</li>`).join("")}</ol>
   <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", m === "nioui" || m === "chaise" ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
@@ -236,14 +244,14 @@ function fiche(j) {
   ${m === "tour" || m === "quiz" ? pas("Équipes|Teams", "eq", S.eq[j.id] || nbEq(j), 1, 6) : ""}
   ${parNoms ? `<h3>${L("Qui joue ?|Who is playing?")}</h3><form class="ligne" id="ajout"><input id="nom" autocomplete="off" placeholder="${L("Prénoms, séparés par des virgules|Names, separated by commas")}" aria-label="${L("Prénoms|Names")}"><button class="fort court">${L("Ajouter|Add")}</button></form><p role="status" class="note">${esc(msg) || (noms.length < 3 ? L("Il faut au moins 3 prénoms.|You need at least 3 names.") : m === "pharisien" && noms.length > 12 ? `${noms.length} : ${L("ce sera long. Faites plusieurs groupes, un téléphone chacun.|this will be long. Make several groups, one phone each.")}` : `${noms.length} ${L("joueurs|players")}`)}</p><div class="puces">${noms.map((n, i) => `<button data-a="retirer" data-v="${i}" aria-label="${L("Retirer|Remove")} ${esc(n)}">${esc(n)} ×</button>`).join("")}</div>` : ""}
   ${m === "pharisien" && assez ? `${pas("Pharisiens|Pharisees", "nP", S.nP, S.nE ? 0 : 1, S.nP + S.nE >= maxImp ? S.nP : 9)}${pas("Brebis égarées|Lost Sheep", "nE", S.nE, S.nP ? 0 : 1, S.nP + S.nE >= maxImp ? S.nE : 9)}` : ""}
-  ${m === "pharisien" ? `<details ${S.perso.length ? "open" : ""}><summary>${L("Ajouter vos propres mots|Add your own words")}</summary><form id="paire"><input id="m1" maxlength="30" placeholder="${L("Premier mot|First word")}" aria-label="${L("Premier mot|First word")}"><input id="m2" maxlength="30" placeholder="${L("Mot proche|Similar word")}" aria-label="${L("Mot proche|Similar word")}"><button class="doux">${L("Ajouter la paire|Add the pair")}</button></form><div class="puces">${S.perso.map((p, i) => `<button data-a="oublier" data-v="${i}">${esc(p)} ×</button>`).join("")}</div></details>` : ""}
-  <div class="bas">${m === "chasse" ? bt("imprimer", "Voir et imprimer les indices|View and print the clues") : `${S.G && S.G.id === j.id && S.G.phase !== "fin" && m !== "ange" ? bt("reprendre", "Reprendre la partie|Resume game", "doux") : ""}${m === "ange" && S.ange ? bt("anouvre", "Ouvrir le tirage en cours|Open the current draw") + bt("commencer", "Refaire le tirage|Draw again", "doux", "", !assez) : bt("commencer", m === "ange" ? "Faire le tirage|Draw names" : "Jouer|Play", "fort", "", !assez)}${m === "chaise" ? "" : bt("imprimer", "Version papier|Paper version", "doux")}`}</div>`;
+  ${m === "pharisien" ? `<details><summary>${L("Ajouter vos propres mots|Add your own words")}</summary><form id="paire"><input id="m1" maxlength="30" placeholder="${L("Premier mot|First word")}" aria-label="${L("Premier mot|First word")}"><input id="m2" maxlength="30" placeholder="${L("Mot proche|Similar word")}" aria-label="${L("Mot proche|Similar word")}"><button class="doux">${L("Ajouter la paire|Add the pair")}</button></form><p class="note">${S.perso.length ? `${S.perso.length} ${L("paires ajoutées. Elles restent cachées : celui qui les a écrites devrait animer, pas jouer.|pairs added. They stay hidden: whoever wrote them should host, not play.")}` : L("Celui qui écrit les mots devrait animer, pas jouer.|Whoever writes the words should host, not play.")}</p>${S.perso.length ? bt("oublier", "Effacer ces mots|Delete these words", "doux") : ""}</details>` : ""}
+  <div class="bas">${m === "chasse" ? bt("imprimer", "Voir et imprimer les indices|View and print the clues") : `${S.G && S.G.id === j.id && S.G.phase !== "fin" && m !== "ange" ? bt("reprendre", "Reprendre la partie|Resume game", "doux") : ""}${m === "ange" && S.ange ? bt("anouvre", "Ouvrir le tirage en cours|Open the current draw") + bt("commencer", "Refaire le tirage|Draw again", "doux", "", !assez) : bt("commencer", m === "ange" ? "Faire le tirage|Draw names" : "Jouer|Play", "fort", "", !assez)}${!PAPIER.includes(j.id) ? "" : bt("imprimer", "Version papier|Paper version", "doux")}`}</div>`;
 }
 function papier(j) {
+  if (SECRET.includes(j.id) && !orga) return `<h1>${L("Page réservée à l’organisateur|Organizer only")}</h1><p>${L("Les réponses sont ici. Si tu joues, ne regarde pas.|The answers are here. If you are playing, do not look.")}</p><div class="bas">${bt("orga", "Je suis l’organisateur|I am the organizer")}${bt("fichecur", "Je joue, retour|I am playing, go back", "doux")}</div>`;
   const p = pioche(j.id), m = j.moteur;
   let h;
-  if (m === "quiz") h = `<ol class="pq">${p.map(q => { const c = q.split("|"), r = c[2 + S.lang].split("/"); return `<li><b>${esc(c[S.lang])}</b><br>${esc(r[0])} (${esc(c[4 + S.lang])})</li>`; }).join("")}</ol>`;
-  else if (m === "chasse") { const c = p.map(x => L(x).split("=")); h = `<div class="pg">${c.map((x, i) => `<div>${i + 1}. ${esc(x[0])}</div>`).join("")}</div><h3 class="saut">${L("Réponses, pour l’organisateur seulement|Answers, for the organizer only")}</h3><ol class="pq">${c.map((x, i) => `<li>${esc(x[1])}${i + 1 < c.length ? `. ${L("Y cacher l’indice|Hide clue")} ${i + 2}${L("| there")}.` : `. ${L("Y cacher le trésor.|Hide the treasure there.")}`}</li>`).join("")}</ol>`; }
+  if (m === "chasse") { const c = p.map(x => L(x).split("=")); h = `<div class="pg">${c.map((x, i) => `<div>${i + 1}. ${esc(x[0])}</div>`).join("")}</div><h3 class="saut">${L("Réponses, pour l’organisateur seulement|Answers, for the organizer only")}</h3><ol class="pq">${c.map((x, i) => `<li>${esc(x[1])}${i + 1 < c.length ? `. ${L("Y cacher l’indice|Hide clue")} ${i + 2}${L("| there")}.` : `. ${L("Y cacher le trésor.|Hide the treasure there.")}`}</li>`).join("")}</ol>`; }
   else h = `<div class="pg">${p.map(x => `<div>${esc(L(x).replace("/", " / "))}</div>`).join("")}</div>`;
   return `<div class="nonimp ligne haut"><a href="#${j.id}" class="retour">${L("Retour|Back")}</a></div><h2>${esc(L(j.nom))} <small>(${L(NIV[nivDe(j.id)])})</small></h2><div class="nonimp">${bt("print", "Imprimer|Print")}</div>${h}`;
 }
@@ -261,8 +269,8 @@ function bouge(k, d) {
 const A = {
   lang: v => S.lang = +v, cat: v => S.cat = v, moins: k => bouge(k, -1), plus: k => bouge(k, 1),
   niv: v => S.niv[cur().id] = +v, theme: v => S.theme[cur().id] = v, son: v => S.son = v,
-  fiche: () => aller(S.G.id), accueil: () => aller(""), imprimer: () => aller(cur().id + "/papier"), print: () => window.print(),
-  retirer: v => { S.noms[cur().id].splice(+v, 1); if (cur().id === "pharisien") regleRoles(); }, oublier: v => S.perso.splice(+v, 1),
+  fiche: () => aller(S.G.id), accueil: () => aller(""), imprimer: () => aller(cur().id + "/papier"), print: () => window.print(), orga: () => orga = true, fichecur: () => aller(cur().id),
+  retirer: v => { S.noms[cur().id].splice(+v, 1); if (cur().id === "pharisien") regleRoles(); }, oublier() { if (confirm(L("Effacer vos mots ajoutés ?|Delete your added words?"))) S.perso = []; },
   commencer() {
     const j = cur();
     if (j.id === "ange" && S.ange && !confirm(L("Effacer le tirage en cours ?|Erase the current draw?"))) return;
@@ -300,7 +308,7 @@ const A = {
   chsuite() { const G = S.G; G.reste -= Math.min(G.reste - 1, G.reste > 15 ? 3 : G.reste > 8 ? 2 : 1); G.phase = "pret"; },
   anouvre() { S.G = {id:"ange", qui:null}; aller("ange/jeu"); },
   anqui: v => S.G.qui = +v,
-  ancache() { S.G.qui = null; },
+  ancache() { S.G.qui = null; }, anvoir() { const x = S.ange[S.G.qui]; x.vu = Number(x.vu) + 1; montre = true; },
   anfin() { if (confirm(L("Révéler tous les anges maintenant ?|Reveal all the angels now?"))) S.G.revele = true; },
   phcache() { const G = S.G; if (++G.tour >= G.js.length) G.phase = "indices"; },
   phvote: () => S.G.phase = "vote", choisir: v => choix = +v,
@@ -315,11 +323,11 @@ function dessiner() {
   const [id, page] = route(), j = jeu(id);
   let h, cle = location.hash;
   if (!j) h = accueil();
-  else if (page === "papier") h = papier(j);
+  else if (page === "papier" && PAPIER.includes(id)) h = papier(j);
   else if (page === "jeu" && S.G && S.G.id === id && (id !== "ange" || S.ange)) { h = `<div class="ligne haut"><a href="#${id}" class="retour">${L("Quitter|Leave")}</a>${langue()}</div>` + E[j.moteur].vue(S.G, j); cle += [S.G.phase, S.G.tour, S.G.i, S.G.qui, montre].join(); }
   else h = fiche(j);
   app.innerHTML = h;
-  document.documentElement.lang = S.lang ? "en" : "fr";
+  document.documentElement.lang = S.lang === 1 ? "en" : "fr";
   document.title = j ? L(j.nom) : L("On joue à quoi ?|What shall we play?");
   if (cle !== derniereVue) scrollTo(0, 0);
   derniereVue = cle;
@@ -338,7 +346,7 @@ setInterval(() => {
 app.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
   const a = b.dataset.a; msg = "";
-  if (a !== "montrer" && a !== "lang") montre = false;
+  if (a !== "montrer" && a !== "anvoir" && a !== "lang") montre = false;
   A[a](b.dataset.v);
   if (a !== "choisir" && a !== "lang") choix = null;
   dessiner();
@@ -358,6 +366,6 @@ app.addEventListener("submit", e => {
     dessiner();
   }
 });
-addEventListener("hashchange", () => { montre = false; choix = null; msg = ""; dessiner(); });
+addEventListener("hashchange", () => { montre = false; orga = false; choix = null; msg = ""; dessiner(); });
 dessiner();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
