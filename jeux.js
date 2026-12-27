@@ -5,7 +5,7 @@ const NIV = ["Facile|Easy", "Moyen|Medium", "Difficile|Hard", "Mélangé|Mixed"]
 const THEMES = {tout:"Tout|Everything", bible:"Bible|Bible", eglise:"Vie d’église|Church life", pays:"Au pays|Cameroon"};
 const ROLES = {D:"Disciple|Disciple", E:"Brebis égarée|Lost Sheep", P:"Pharisien|Pharisee"}, POINTS = {D:2, E:5, P:6};
 
-let S = {lang:/^fr/i.test(navigator.language || "fr") ? 0 : 1, n:25, cat:"tous", niv:{}, theme:{}, eq:{}, noms:{}, vus:{}, perso:[], scores:{}, nP:1, nE:0, son:"appli", ange:null, G:null};
+let S = {epreuve:"tout", lang:/^fr/i.test(navigator.language || "fr") ? 0 : 1, n:25, cat:"tous", niv:{}, theme:{}, eq:{}, noms:{}, vus:{}, perso:[], scores:{}, nP:1, nE:0, son:"appli", ange:null, G:null};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE)) || {}); } catch (e) {}
 let msg = "", montre = false, choix = null;
 
@@ -63,6 +63,47 @@ function tirer(id, n) {
   const r = libres.slice(0, n);
   S.vus[id] = [...new Set([...vus, ...r])];
   return r;
+}
+
+/* ---------- versets : trois épreuves par verset ---------- */
+const EPREUVES = {tout:"Tout|Everything", mot:"Le mot qui manque|Missing word", ref:"Trouver la référence|Find the reference", bout:"Compléter la référence|Complete the reference"};
+const TITRES = {mot:"Quel mot manque ?|Which word is missing?", ref:"D’où vient ce verset ?|Where is this verse from?", bout:"Complétez la référence|Complete the reference"};
+const TOUS_VERSETS = VERSETS.flat();
+const refs = ([b, c, v]) => b.split("|").map(x => `${x} ${c}:${v}`);
+DECKS.versets = () => VERSETS.map(l => l.flatMap(v => ["mot", "ref", "bout"].filter(e => ["tout", e].includes(S.epreuve)).map(e => TOUS_VERSETS.indexOf(v) + "~" + e)));
+DECKS.versets = (f => () => [f()])(DECKS.versets);
+// Jamais deux fois le même verset dans une partie : une question donnerait la réponse de l'autre.
+function tirerVersets(n) {
+  const p = pioche("versets"), pris = new Set(), r = [];
+  let vus = S.vus.versets || [];
+  const prendre = l => mel(l).forEach(k => { const i = k.split("~")[0]; if (r.length < n && !pris.has(i)) { pris.add(i); r.push(k); } });
+  prendre(p.filter(k => !vus.includes(k)));
+  if (r.length < n) { vus = vus.filter(k => !p.includes(k)); prendre(p); }
+  S.vus.versets = [...new Set([...vus, ...r])];
+  return r;
+}
+function questionVerset(k) {
+  const [i, e] = k.split("~"), v = TOUS_VERSETS[i], [b, c, n, fr, en, mf, me] = v, R = refs(v);
+  let q = [fr, en], o;
+  if (e === "mot") {
+    const trou = (t, m) => t.replace(new RegExp(`(^|[^\\p{L}])${m}(?![\\p{L}])`, "gu"), "$1_____");
+    q = [trou(fr, mf[0]), trou(en, me[0])]; o = [mf, me];
+  } else if (e === "ref") {
+    const autres = mel(TOUS_VERSETS.filter(x => x !== v)).slice(0, 3).map(refs);
+    o = [0, 1].map(l => [R[l], ...autres.map(x => x[l])]);
+  } else {
+    const quoi = ["livre", "chapitre", "verset"][has(3)];
+    if (quoi === "livre") {
+      const l = mel([...new Set(TOUS_VERSETS.map(x => x[0]))].filter(x => x !== b)).slice(0, 3);
+      o = [0, 1].map(x => [b, ...l].map(y => y.split("|")[x]));
+      q = q.map(t => `${t} (_____ ${c}:${n})`);
+    } else {
+      const bon = quoi === "chapitre" ? c : n, l = [bon, ...mel(Array.from({length:12}, (_, x) => bon - 7 + x).filter(x => x > 0 && x !== bon)).slice(0, 3)].map(String);
+      o = [l, l];
+      q = q.map((t, x) => `${t} (${b.split("|")[x]} ${quoi === "chapitre" ? "_____:" + n : c + ":_____"})`);
+    }
+  }
+  return {t:e, q:[...q, o[0].join("/"), o[1].join("/"), ...R].join("|"), pts:VERSETS.findIndex(l => l.includes(v)) + 1};
 }
 
 /* ---------- son ---------- */
@@ -126,13 +167,13 @@ const E = {
   },
   quiz: {
     debut(j) {
-      const n = S.eq[j.id] || nbEq(j), par = Math.min(5, Math.max(1, Math.floor(pioche("quiz").length / n)));
-      return {sc:Array(n).fill(0), i:0, q:tirer("quiz", n * par).map(q => ({q, o:mel([0, 1, 2, 3]), pts:QUIZ.findIndex(l => l.includes(q)) + 1})), rep:null, phase:"q"};
+      const n = S.eq[j.id] || nbEq(j), par = Math.min(5, Math.max(1, Math.floor((j.id === "versets" ? new Set(pioche(j.id).map(k => k.split("~")[0])).size : pioche(j.id).length) / n)));
+      return {sc:Array(n).fill(0), i:0, q:(j.id === "versets" ? tirerVersets(n * par).map(questionVerset) : tirer("quiz", n * par).map(q => ({q, pts:QUIZ.findIndex(l => l.includes(q)) + 1}))).map(q => ({...q, o:mel([0, 1, 2, 3])})), rep:null, phase:"q"};
     },
     vue(G) {
       if (G.phase === "fin") return finEq(G);
-      const {q, o, pts} = G.q[G.i], c = q.split("|"), reps = c[2 + base()].split("/"), r = G.rep;
-      return `<div class="ligne"><span>${L("Équipe|Team")} ${G.i % G.sc.length + 1}</span><span>${G.i + 1}/${G.q.length}, ${pts} pt${pts > 1 ? "s" : ""}</span></div><h2>${esc(c[base()])}</h2><div class="reps">${o.map(k => `<button data-a="repondre" data-v="${k}" class="${r === null ? "" : k === 0 ? "juste" : k === r ? "faux" : "eteint"}" ${r === null ? "" : "disabled"}>${esc(reps[k])}</button>`).join("")}</div>${r === null ? "" : `<p role="status"><b>${r === 0 ? L("Bonne réponse !|Correct!") : L("Raté. La bonne réponse est en jaune.|Wrong. The right answer is in yellow.")}</b> ${esc(c[4 + base()])}</p><div class="bas">${bt("question", G.i + 1 < G.q.length ? "Question suivante|Next question" : "Voir les scores|See the scores")}</div>`}`;
+      const {q, o, pts, t} = G.q[G.i], c = q.split("|"), reps = c[2 + base()].split("/"), r = G.rep;
+      return `<div class="ligne"><span>${L("Équipe|Team")} ${G.i % G.sc.length + 1}</span><span>${G.i + 1}/${G.q.length}, ${pts} pt${pts > 1 ? "s" : ""}</span></div>${t ? `<h3>${L(TITRES[t])}</h3><p class="verset">${esc(c[base()]).replace(/ ([:;!?])/g, "\u00a0$1")}</p>` : `<h2>${esc(c[base()])}</h2>`}<div class="reps">${o.map(k => `<button data-a="repondre" data-v="${k}" class="${r === null ? "" : k === 0 ? "juste" : k === r ? "faux" : "eteint"}" ${r === null ? "" : "disabled"}>${esc(reps[k])}</button>`).join("")}</div>${r === null ? "" : `<p role="status"><b>${r === 0 ? L("Bonne réponse !|Correct!") : L("Raté. La bonne réponse est en jaune.|Wrong. The right answer is in yellow.")}</b> ${esc(c[4 + base()])}</p><div class="bas">${bt("question", G.i + 1 < G.q.length ? "Question suivante|Next question" : "Voir les scores|See the scores")}</div>`}`;
     }
   },
   cartes: {
@@ -240,6 +281,7 @@ function fiche(j) {
   <h3>${L("Configuration pour|Setup for")} ${j.mode === "couple" ? 2 : S.n}</h3><dl>${cfg.map(([a, b]) => `<div><dt>${L(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
   <h3>${L("Les règles|Rules")}</h3><ol class="regles">${j.regles.map(r => `<li>${esc(L(r))}</li>`).join("")}</ol>
   <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", m === "nioui" || m === "chaise" ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
+  ${j.id === "versets" ? `<h3>${L("Épreuve|Challenge")}</h3>${puces("epreuve", EPREUVES, S.epreuve)}` : ""}
   ${THEMABLES[j.id] ? `<h3>${L("Thème|Theme")}</h3>${puces("theme", Object.fromEntries(THEMABLES[j.id].map(t => [t, THEMES[t]])), S.theme[j.id] || "tout")}` : ""}
   ${m === "tour" || m === "quiz" ? pas("Équipes|Teams", "eq", S.eq[j.id] || nbEq(j), 1, 6) : ""}
   ${parNoms ? `<h3>${L("Qui joue ?|Who is playing?")}</h3><form class="ligne" id="ajout"><input id="nom" autocomplete="off" placeholder="${L("Prénoms, séparés par des virgules|Names, separated by commas")}" aria-label="${L("Prénoms|Names")}"><button class="fort court">${L("Ajouter|Add")}</button></form><p role="status" class="note">${esc(msg) || (noms.length < 3 ? L("Il faut au moins 3 prénoms.|You need at least 3 names.") : m === "pharisien" && noms.length > 12 ? `${noms.length} : ${L("ce sera long. Faites plusieurs groupes, un téléphone chacun.|this will be long. Make several groups, one phone each.")}` : `${noms.length} ${L("joueurs|players")}`)}</p><div class="puces">${noms.map((n, i) => `<button data-a="retirer" data-v="${i}" aria-label="${L("Retirer|Remove")} ${esc(n)}">${esc(n)} ×</button>`).join("")}</div>` : ""}
@@ -268,7 +310,7 @@ function bouge(k, d) {
 }
 const A = {
   lang: v => S.lang = +v, cat: v => S.cat = v, moins: k => bouge(k, -1), plus: k => bouge(k, 1),
-  niv: v => S.niv[cur().id] = +v, theme: v => S.theme[cur().id] = v, son: v => S.son = v,
+  niv: v => S.niv[cur().id] = +v, theme: v => S.theme[cur().id] = v, son: v => S.son = v, epreuve: v => S.epreuve = v,
   fiche: () => aller(S.G.id), accueil: () => aller(""), imprimer: () => aller(cur().id + "/papier"), print: () => window.print(), orga: () => orga = true, fichecur: () => aller(cur().id),
   retirer: v => { S.noms[cur().id].splice(+v, 1); if (cur().id === "pharisien") regleRoles(); }, oublier() { if (confirm(L("Effacer vos mots ajoutés ?|Delete your added words?"))) S.perso = []; },
   commencer() {
