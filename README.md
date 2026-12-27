@@ -6,7 +6,7 @@ La page d'accueil classe les jeux selon votre nombre et par rubrique.
 ## Mettre en ligne avec GitHub Pages
 
 1. Créez un dépôt public sur GitHub.
-2. Envoyez à la racine : `index.html`, `contenu.js`, `plus.js`, `versets.js`, `camfranglais.js`, `jeux.js`, `sw.js` et `README.md`.
+2. Envoyez à la racine : `index.html`, `contenu.js`, `plus.js`, `versets.js`, `camfranglais.js`, `images.js`, `jeux.js`, `sw.js` et `README.md`.
 3. Dans **Settings > Pages**, choisissez **Deploy from a branch**, la branche `main` et le dossier `/ (root)`, puis enregistrez.
 4. L'adresse s'affiche sur cette même page une fois la publication terminée.
 

@@ -263,7 +263,7 @@ let orga = false;
 
 /* ---------- pages ---------- */
 const langue = () => `<div class="langue" role="group" aria-label="Langue / Language">${["Français", "English", "Camfranglais"].map((l, i) => `<button data-a="lang" data-v="${i}" aria-pressed="${S.lang === i}">${l}</button>`).join("")}</div>`;
-const rang = (j, i) => `<li><a href="#${j.id}">${i === null ? "" : `<b class="rang">${i + 1}</b>`}<span><strong>${esc(L(j.nom))}</strong><span>${esc(L(j.pitch))}</span><small>${esc(config(j))} ${j.duree}${/h/.test(j.duree) ? "" : " min"}.</small></span></a></li>`;
+const rang = (j, i) => `<li><a href="#${j.id}">${image(j.id)}<span><strong>${i === null ? "" : `<b class="rang">${i + 1}</b> `}${esc(L(j.nom))}</strong><span>${esc(L(j.pitch))}</span><small>${esc(config(j))} ${j.duree.replace(" ", "\u00a0")}${/h/.test(j.duree) ? "" : "\u00a0min"}.</small></span></a></li>`;
 function accueil() {
   const l = JEUX.filter(j => S.cat === "tous" || j.cats.includes(S.cat)), bons = l.filter(j => ok(j) || (S.cat === "couple" && j.mode === "couple")), autres = l.filter(j => !bons.includes(j));
   return `<div class="ligne haut"><span></span>${langue()}</div><div class="bande ndop"></div><h1>${L("On joue à quoi ?|What shall we play?")}</h1>
@@ -277,7 +277,7 @@ function fiche(j) {
   const m = j.moteur, noms = S.noms[j.id] || [], parNoms = m === "pharisien" || m === "ange";
   const maxImp = Math.max(1, Math.floor((noms.length - 1) / 2)), assez = !parNoms || noms.length >= 3;
   const cfg = [["Joueurs|Players", config(j)], ["Durée|Time", j.duree + (/h/.test(j.duree) ? "" : " min")], ["Matériel|You need", L(j.mat)], ["À préparer|To prepare", L(j.prep)]];
-  return `<div class="ligne haut"><a href="#" class="retour">${L("Accueil|Home")}</a>${langue()}</div><h1>${esc(L(j.nom))}</h1><p>${esc(L(j.pitch))}</p>
+  return `<div class="ligne haut"><a href="#" class="retour">${L("Accueil|Home")}</a>${langue()}</div>${image(j.id)}<h1>${esc(L(j.nom))}</h1><p>${esc(L(j.pitch))}</p>
   <h3>${L("Configuration pour|Setup for")} ${j.mode === "couple" ? 2 : S.n}</h3><dl>${cfg.map(([a, b]) => `<div><dt>${L(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
   <h3>${L("Les règles|Rules")}</h3><ol class="regles">${j.regles.map(r => `<li>${esc(L(r))}</li>`).join("")}</ol>
   <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", m === "nioui" || m === "chaise" ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
