@@ -1,5 +1,5 @@
 // Garde tous les jeux disponibles sans réseau après une première visite.
-const CACHE = "jeux-retraite-3";
+const CACHE = "jeux-retraite-4";
 const FICHIERS = ["./", "./index.html", "./contenu.js", "./plus.js", "./versets.js", "./camfranglais.js", "./jeux.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x === "le-pharisien" || (x.startsWith("jeux-retraite-") && x !== CACHE)).map(x => caches.delete(x)))).then(() => self.clients.claim())));
