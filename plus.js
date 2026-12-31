@@ -52,7 +52,7 @@ Sur quel animal Jésus entre-t-il à Jérusalem ?|On which animal did Jesus ente
 Combien de jours Jésus jeûne-t-il au désert ?|For how many days did Jesus fast in the desert?|40/3/7/12|40/3/7/12|Matthieu 4:2|Matthew 4:2
 Sous quelle forme l’Esprit descend-il au baptême de Jésus ?|In what form did the Spirit descend at Jesus’ baptism?|Une colombe/Un nuage/Une flamme/Un aigle|A dove/A cloud/A flame/An eagle|Matthieu 3:16|Matthew 3:16
 De quoi est faite la couronne posée sur la tête de Jésus ?|What was the crown placed on Jesus’ head made of?|D’épines/D’or/De laurier/De roseaux|Thorns/Gold/Laurel/Reeds|Jean 19:2|John 19:2
-Quel jour Jésus ressuscite-t-il ?|On which day did Jesus rise?|Le troisième/Le premier/Le septième/Le quarantième|The third/The first/The seventh/The fortieth|1 Corinthiens 15:4|1 Corinthians 15:4
+Combien de temps après sa mort Jésus ressuscite-t-il ?|How long after his death did Jesus rise?|Le troisième jour/Le septième jour/Le dixième jour/Le quarantième jour|On the third day/On the seventh day/On the tenth day/On the fortieth day|1 Corinthiens 15:4|1 Corinthians 15:4
 Quel cadeau Jacob fait-il à Joseph ?|What gift did Jacob give Joseph?|Une tunique/Un anneau/Un troupeau/Une épée|A coat/A ring/A flock/A sword|Genèse 37:3|Genesis 37:3
 Quel disciple marche sur l’eau vers Jésus ?|Which disciple walked on water toward Jesus?|Pierre/Jean/Judas/Thomas|Peter/John/Judas/Thomas|Matthieu 14:29|Matthew 14:29
 Quel titre porte le roi d’Égypte face à Moïse ?|What title did the king of Egypt who faced Moses have?|Pharaon/César/Tétrarque/Gouverneur|Pharaoh/Caesar/Tetrarch/Governor|Exode 5|Exodus 5
@@ -249,7 +249,7 @@ Quel roi et sacrificateur bénit Abram ?|Which king and priest blessed Abram?|Me
 Quelle est la longueur de l’arche de Noé ?|How long was Noah’s ark?|300 coudées/100 coudées/50 coudées/1 000 coudées|300 cubits/100 cubits/50 cubits/1,000 cubits|Genèse 6:15|Genesis 6:15
 Qui est le premier fils de Jacob ?|Who was Jacob’s first son?|Ruben/Juda/Lévi/Joseph|Reuben/Judah/Levi/Joseph|Genèse 29:32|Genesis 29:32
 Qui est le plus jeune fils de Jacob ?|Who was Jacob’s youngest son?|Benjamin/Joseph/Gad/Aser|Benjamin/Joseph/Gad/Asher|Genèse 35:18|Genesis 35:18
-Comment s’appelle la fille de Léa et de Jacob ?|What was the name of Leah and Jacob’s daughter?|Dina/Tamar/Miriam/Mical|Dinah/Tamar/Miriam/Michal|Genèse 30:21|Genesis 30:21
+Comment s’appelle la fille de Léa et de Jacob ?|What was the name of Leah and Jacob’s daughter?|Dina/Tamar/Myriam/Mical|Dinah/Tamar/Miriam/Michal|Genèse 30:21|Genesis 30:21
 Qui sont les deux fils de Joseph ?|Who were Joseph’s two sons?|Éphraïm et Manassé/Gerschom et Éliézer/Nadab et Abihu/Hophni et Phinées|Ephraim and Manasseh/Gershom and Eliezer/Nadab and Abihu/Hophni and Phinehas|Genèse 48:1|Genesis 48:1
 Quel officier égyptien achète Joseph ?|Which Egyptian officer bought Joseph?|Potiphar/Sisera/Naaman/Haman|Potiphar/Sisera/Naaman/Haman|Genèse 39:1|Genesis 39:1
 Quel artisan Dieu choisit-il pour le tabernacle ?|Which craftsman did God choose for the tabernacle?|Betsaleel/Hiram/Caleb/Démétrius|Bezalel/Hiram/Caleb/Demetrius|Exode 31:2|Exodus 31:2
@@ -274,7 +274,7 @@ Vers quelle ville Jonas veut-il fuir ?|To which city did Jonah try to flee?|Tars
 Quel prophète est jeté dans une citerne pleine de boue ?|Which prophet was thrown into a muddy cistern?|Jérémie/Ésaïe/Ézéchiel/Amos|Jeremiah/Isaiah/Ezekiel/Amos|Jérémie 38:6|Jeremiah 38:6
 Quel prophète était berger à Tekoa ?|Which prophet was a shepherd from Tekoa?|Amos/Osée/Joël/Nahum|Amos/Hosea/Joel/Nahum|Amos 1:1|Amos 1:1
 Quel nom babylonien Daniel reçoit-il ?|What Babylonian name was Daniel given?|Beltschatsar/Schadrac/Belschatsar/Abed-Nego|Belteshazzar/Shadrach/Belshazzar/Abednego|Daniel 1:7|Daniel 1:7
-Quel vieil homme prend l’enfant Jésus dans ses bras au temple ?|Which old man took the child Jesus in his arms at the temple?|Siméon/Zacharie/Nicodème/Gamaliel|Simeon/Zechariah/Nicodemus/Gamaliel|Luc 2:25-28|Luke 2:25-28
+Quel homme juste et pieux prend l’enfant Jésus dans ses bras au temple ?|Which righteous and devout man took the child Jesus in his arms at the temple?|Siméon/Zacharie/Nicodème/Gamaliel|Simeon/Zechariah/Nicodemus/Gamaliel|Luc 2:25-28|Luke 2:25-28
 Quelle prophétesse âgée est au temple quand Jésus y est présenté ?|Which elderly prophetess was at the temple when Jesus was presented?|Anne/Hulda/Débora/Élisabeth|Anna/Huldah/Deborah/Elizabeth|Luc 2:36|Luke 2:36
 Quelle piscine a cinq portiques ?|Which pool had five porches?|Béthesda/Siloé/Gabaon/Hesbon|Bethesda/Siloam/Gibeon/Heshbon|Jean 5:2|John 5:2
 Quel disciple Jésus a-t-il vu sous un figuier ?|Which disciple did Jesus see under a fig tree?|Nathanaël/Philippe/André/Thomas|Nathanael/Philip/Andrew/Thomas|Jean 1:48|John 1:48

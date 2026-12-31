@@ -1,7 +1,7 @@
 # On joue à quoi ? / What shall we play?
 
 40 jeux pour une retraite entre amis, en français, en anglais et en camfranglais, avec trois niveaux de difficulté.
-L'accueil aide à choisir en cinq questions ou par rubrique. Le site propose aussi un programme de séjour et un tableau des scores.
+L'accueil aide à choisir en quatre questions ou par envie. Le site propose aussi un programme de séjour et un tableau des scores.
 
 ## Mettre en ligne avec GitHub Pages
 
@@ -24,3 +24,7 @@ Le contenu est dans `contenu.js`, `plus.js`, `versets.js` et `nouveaux.js`, au f
 Le camfranglais est dans `camfranglais.js`. Ce qui n'y est pas s'affiche en français.
 
 Versets : Louis Segond 1910 et World English Bible, textes du domaine public.
+
+## Publier une modification
+
+Le site est gardé sur les téléphones pour s'ouvrir sans réseau. À chaque modification, augmentez `VERSION` dans `sw.js` et les `?v=` dans `index.html` (même nombre), sinon les téléphones garderont l'ancienne version.

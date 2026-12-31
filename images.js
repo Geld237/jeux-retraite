@@ -93,4 +93,4 @@ const IMG = (() => {
     binomes: () => sol(B) + buste(36, 54, 16, P3, V, {b:"-"}) + buste(124, 54, 16, P2, R, {b:"-", nattes:true}) + pl("M80 14C86 24 91 28 89 36C87 43 73 43 71 36C69 28 74 24 80 14z", O) + rec(72, 46, 16, 44, C, 3) + rec(62, 88, 36, 8, O, 3)
   };
 })();
-const image = id => IMG[id] ? `<svg class="image" viewBox="0 0 160 120" aria-hidden="true" focusable="false">${IMG[id]()}</svg>` : "";
+const image = (id, cadre) => IMG[id] ? `<svg class="image" viewBox="0 0 160 120" ${cadre ? 'preserveAspectRatio="xMidYMax slice"' : ""} aria-hidden="true" focusable="false">${IMG[id]()}</svg>` : "";
