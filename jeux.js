@@ -51,7 +51,7 @@ const DECKS = {
 DECKS.mime = DECKS.pate = DECKS.dessin;
 const THEMABLES = {manches:["tout", "bible", "pays"], quisuisje:["tout", "bible", "pays"], dessin:["tout", "bible", "pays"], mime:["tout", "bible", "pays"], pate:["tout", "bible", "pays"], pharisien:["tout", "bible", "eglise", "pays"]};
 function pioche(id) {
-  const l = id === "nioui" ? 0 : nivDe(id), ds = DECKS[id](S.theme[id] || "tout");
+  const l = ["nioui", "bingo"].includes(id) ? 0 : nivDe(id), ds = DECKS[id](S.theme[id] || "tout");
   const r = ds.flatMap(d => l === 3 ? d.flat() : d[l]);
   return id === "pharisien" ? [...r, ...S.perso] : r;
 }
@@ -143,7 +143,7 @@ function couper() { clearInterval(Z.id); if (Z.bus) Z.bus.disconnect(); Z.bus = 
 const scoresHtml = G => `<ol class="liste">${G.sc.map((s, i) => [s, i]).sort((a, b) => b[0] - a[0]).map(([s, i]) => `<li><span>${L("Équipe|Team")} ${i + 1}</span><b>${s}</b></li>`).join("")}</ol>`;
 const finEq = G => {
   const m = Math.max(...G.sc), g = G.sc.flatMap((s, i) => s === m ? [i + 1] : []);
-  return `<div class="bande ndop"></div><h2>${G.sc.length < 2 ? L("Partie terminée|Game over") : g.length > 1 ? L("Égalité !|It’s a tie!") : L(`L’équipe ${g[0]} gagne|Team ${g[0]} wins`)}</h2>${scoresHtml(G)}<div class="bas">${bt("commencer", "Rejouer|Play again")}${bt("fiche", "Retour aux règles|Back to the rules", "doux")}</div>`;
+  return `<div class="bande ndop"></div><h2>${G.sc.length < 2 ? L("Partie terminée|Game over") : g.length > 1 ? L("Égalité !|It’s a tie!") : L(`L’équipe ${g[0]} gagne|Team ${g[0]} wins`)}</h2>${scoresHtml(G)}<div class="bas">${G.sc.length > 1 && !G.verse ? bt("tournoi", "Ajouter au tableau des scores|Add to the scoreboard") : ""}${bt("commencer", "Rejouer|Play again")}${bt("fiche", "Retour aux règles|Back to the rules", "doux")}</div>`;
 };
 const REGLE3 = ["Décrivez librement|Describe freely", "Un seul mot|One word only", "Mimez|Mime"];
 
@@ -160,15 +160,15 @@ const E = {
       const eq = `${L("Équipe|Team")} ${G.cur + 1}`;
       const ou = j.id === "manches" ? `${L("Manche|Round")} ${G.manche + 1}/3. ${L(REGLE3[G.manche])}. ${G.deck.length} ${L("cartes restantes|cards left")}.` : `${L("Tour|Turn")} ${G.tour + 1}/${G.total}`;
       if (G.phase === "pret") return `<p>${ou}</p><h1>${eq}</h1><p>${L("Un nouveau joueur prend le téléphone. Vous avez|A new player takes the phone. You have")} ${j.secs} ${L("secondes|seconds")}.</p><div class="bas">${bt("go", "Lancer le chrono|Start the clock")}</div>`;
-      if (G.phase === "bilan") return `<p>${eq}</p><h1>+${G.got}</h1><p>${G.vide ? L("Toutes les cartes de la manche sont trouvées !|All the cards in this round are done!") : L("Temps écoulé.|Time’s up.")} ${G.derniere && !G.vide ? `${L("La dernière carte était|The last card was")} <b>${j.id === "manches" ? L("remise dans la pioche|put back in the deck") : esc(L(G.derniere))}</b>.` : ""}</p>${scoresHtml(G)}<div class="bas">${bt("suivante", "Continuer|Continue")}</div>`;
-      return `<div class="ligne"><span>${eq}</span><b id="chrono" class="chrono" role="timer"></b></div><div class="carte face"><strong>${esc(L(G.deck[0]))}</strong></div><div class="bas deux">${bt("passe", "Passer|Skip", "doux")}${bt("trouve", "Trouvé|Got it")}</div>`;
+      if (G.phase === "bilan") return `<p>${eq}</p><h1>+${G.got}</h1><p>${G.vide ? L("Toutes les cartes de la manche sont trouvées !|All the cards in this round are done!") : L("Temps écoulé.|Time’s up.")} ${G.derniere && !G.vide ? `${L("La dernière carte était|The last card was")} <b>${j.id === "manches" ? L("remise dans la pioche|put back in the deck") : esc(L(G.derniere).split("=")[0])}</b>.` : ""}</p>${scoresHtml(G)}<div class="bas">${bt("suivante", "Continuer|Continue")}</div>`;
+      return `<div class="ligne"><span>${eq}</span><b id="chrono" class="chrono" role="timer"></b></div><div class="carte face"><div><strong>${esc(L(G.deck[0]).split("=")[0])}</strong>${L(G.deck[0]).includes("=") ? `<ul class="interdits">${L(G.deck[0]).split("=")[1].split(", ").map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div></div><div class="bas deux">${bt("passe", "Passer|Skip", "doux")}${bt("trouve", "Trouvé|Got it")}</div>`;
     },
     temps(G) { G.phase = "bilan"; G.derniere = G.deck[0]; G.vide = false; delete G.finT; bip(); }
   },
   quiz: {
     debut(j) {
       const n = S.eq[j.id] || nbEq(j), par = Math.min(5, Math.max(1, Math.floor((j.id === "versets" ? new Set(pioche(j.id).map(k => k.split("~")[0])).size : pioche(j.id).length) / n)));
-      return {sc:Array(n).fill(0), i:0, q:(j.id === "versets" ? tirerVersets(n * par).map(questionVerset) : tirer("quiz", n * par).map(q => ({q, pts:QUIZ.findIndex(l => l.includes(q)) + 1}))).map(q => ({...q, o:mel([0, 1, 2, 3])})), rep:null, phase:"q"};
+      return {sc:Array(n).fill(0), i:0, q:(j.id === "versets" ? tirerVersets(n * par).map(questionVerset) : tirer(j.id, n * par).map(q => ({q, pts:niveauDe(j.id, q) + 1, ...(j.id === "quiadit" ? {t:"dit"} : {})}))).map(q => ({...q, o:mel([0, 1, 2, 3])})), rep:null, phase:"q"};
     },
     vue(G) {
       if (G.phase === "fin") return finEq(G);
@@ -178,7 +178,7 @@ const E = {
   },
   cartes: {
     debut: j => ({deck:tirer(j.id, 99), i:0}),
-    vue: G => `<p>${L("Carte|Card")} ${G.i + 1}/${G.deck.length}</p><div class="carte face"><strong class="long">${esc(L(G.deck[G.i]))}</strong></div><div class="bas">${bt("carte", "Carte suivante|Next card")}${bt("fiche", "Terminer|Finish", "doux")}</div>`
+    vue: (G, j) => `<p>${L("Carte|Card")} ${G.i + 1}/${G.deck.length}</p>${j.secret && !montre ? `<button class="carte ndop" data-a="montrer"><span>${L("Toucher pour lire en secret|Tap to read in secret")}</span></button>` : `<div class="carte face"><strong class="long">${esc(L(G.deck[G.i]))}</strong></div>`}<div class="bas">${j.secret && montre ? bt("cache", "J’ai lu, je cache|Read it, hide") : ""}${bt("carte", "Carte suivante|Next card")}${bt("fiche", "Terminer|Finish", "doux")}</div>`
   },
   accord: {
     debut: j => ({deck:tirer(j.id, 10), i:0, pts:0}),
@@ -264,36 +264,28 @@ let orga = false;
 /* ---------- pages ---------- */
 const langue = () => `<div class="langue" role="group" aria-label="Langue / Language">${["Français", "English", "Camfranglais"].map((l, i) => `<button data-a="lang" data-v="${i}" aria-pressed="${S.lang === i}">${l}</button>`).join("")}</div>`;
 const rang = (j, i) => `<li><a href="#${j.id}">${image(j.id)}<span><strong>${i === null ? "" : `<b class="rang">${i + 1}</b> `}${esc(L(j.nom))}</strong><span>${esc(L(j.pitch))}</span><small>${esc(config(j))} ${j.duree.replace(" ", "\u00a0")}${/h/.test(j.duree) ? "" : "\u00a0min"}.</small></span></a></li>`;
-function accueil() {
-  const l = JEUX.filter(j => S.cat === "tous" || j.cats.includes(S.cat)), bons = l.filter(j => ok(j) || (S.cat === "couple" && j.mode === "couple")), autres = l.filter(j => !bons.includes(j));
-  return `<div class="ligne haut"><span></span>${langue()}</div><div class="bande ndop"></div><h1>${L("On joue à quoi ?|What shall we play?")}</h1>
-  ${pas("Vous êtes combien ?|How many are you?", "n", S.n, 2, 40)}
-  ${puces("cat", CATS, S.cat)}
-  <h3>${L("Du meilleur au moins bon|From best to least good")}</h3>
-  ${bons.length ? `<ol class="jeux">${bons.map(rang).join("")}</ol>` : `<p>${L("Aucun jeu de cette rubrique ne va avec ce nombre.|No game in this section fits that number.")}</p>`}
-  ${autres.length ? `<h3>${L("Avec un autre nombre de joueurs|With a different number of players")}</h3><ul class="jeux pale">${autres.map(j => rang(j, null)).join("")}</ul>` : ""}`;
-}
 function fiche(j) {
-  const m = j.moteur, noms = S.noms[j.id] || [], parNoms = m === "pharisien" || m === "ange";
+  const m = j.moteur, noms = S.noms[j.id] || [], parNoms = ["pharisien", "ange", "binomes"].includes(m);
   const maxImp = Math.max(1, Math.floor((noms.length - 1) / 2)), assez = !parNoms || noms.length >= 3;
   const cfg = [["Joueurs|Players", config(j)], ["Durée|Time", j.duree + (/h/.test(j.duree) ? "" : " min")], ["Matériel|You need", L(j.mat)], ["À préparer|To prepare", L(j.prep)]];
   return `<div class="ligne haut"><a href="#" class="retour">${L("Accueil|Home")}</a>${langue()}</div>${image(j.id)}<h1>${esc(L(j.nom))}</h1><p>${esc(L(j.pitch))}</p>
   <h3>${L("Configuration pour|Setup for")} ${j.mode === "couple" ? 2 : S.n}</h3><dl>${cfg.map(([a, b]) => `<div><dt>${L(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
   <h3>${L("Les règles|Rules")}</h3><ol class="regles">${j.regles.map(r => `<li>${esc(L(r))}</li>`).join("")}</ol>
-  <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", m === "nioui" || m === "chaise" ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
+  <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", ["nioui", "chaise", "statues", "bingo"].includes(m) ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
   ${j.id === "versets" ? `<h3>${L("Épreuve|Challenge")}</h3>${puces("epreuve", EPREUVES, S.epreuve)}` : ""}
   ${THEMABLES[j.id] ? `<h3>${L("Thème|Theme")}</h3>${puces("theme", Object.fromEntries(THEMABLES[j.id].map(t => [t, THEMES[t]])), S.theme[j.id] || "tout")}` : ""}
-  ${m === "tour" || m === "quiz" ? pas("Équipes|Teams", "eq", S.eq[j.id] || nbEq(j), 1, 6) : ""}
+  ${["tour", "quiz", "minute", "ordre"].includes(m) || (m === "devine" && !j.solo) ? pas("Équipes|Teams", "eq", S.eq[j.id] || nbEq(j), 1, 6) : ""}
   ${parNoms ? `<h3>${L("Qui joue ?|Who is playing?")}</h3><form class="ligne" id="ajout"><input id="nom" autocomplete="off" placeholder="${L("Prénoms, séparés par des virgules|Names, separated by commas")}" aria-label="${L("Prénoms|Names")}"><button class="fort court">${L("Ajouter|Add")}</button></form><p role="status" class="note">${esc(msg) || (noms.length < 3 ? L("Il faut au moins 3 prénoms.|You need at least 3 names.") : m === "pharisien" && noms.length > 12 ? `${noms.length} : ${L("ce sera long. Faites plusieurs groupes, un téléphone chacun.|this will be long. Make several groups, one phone each.")}` : `${noms.length} ${L("joueurs|players")}`)}</p><div class="puces">${noms.map((n, i) => `<button data-a="retirer" data-v="${i}" aria-label="${L("Retirer|Remove")} ${esc(n)}">${esc(n)} ×</button>`).join("")}</div>` : ""}
   ${m === "pharisien" && assez ? `${pas("Pharisiens|Pharisees", "nP", S.nP, S.nE ? 0 : 1, S.nP + S.nE >= maxImp ? S.nP : 9)}${pas("Brebis égarées|Lost Sheep", "nE", S.nE, S.nP ? 0 : 1, S.nP + S.nE >= maxImp ? S.nE : 9)}` : ""}
   ${m === "pharisien" ? `<details><summary>${L("Ajouter vos propres mots|Add your own words")}</summary><form id="paire"><input id="m1" maxlength="30" placeholder="${L("Premier mot|First word")}" aria-label="${L("Premier mot|First word")}"><input id="m2" maxlength="30" placeholder="${L("Mot proche|Similar word")}" aria-label="${L("Mot proche|Similar word")}"><button class="doux">${L("Ajouter la paire|Add the pair")}</button></form><p class="note">${S.perso.length ? `${S.perso.length} ${L("paires ajoutées. Elles restent cachées : celui qui les a écrites devrait animer, pas jouer.|pairs added. They stay hidden: whoever wrote them should host, not play.")}` : L("Celui qui écrit les mots devrait animer, pas jouer.|Whoever writes the words should host, not play.")}</p>${S.perso.length ? bt("oublier", "Effacer ces mots|Delete these words", "doux") : ""}</details>` : ""}
-  <div class="bas">${m === "chasse" ? bt("imprimer", "Voir et imprimer les indices|View and print the clues") : `${S.G && S.G.id === j.id && S.G.phase !== "fin" && m !== "ange" ? bt("reprendre", "Reprendre la partie|Resume game", "doux") : ""}${m === "ange" && S.ange ? bt("anouvre", "Ouvrir le tirage en cours|Open the current draw") + bt("commencer", "Refaire le tirage|Draw again", "doux", "", !assez) : bt("commencer", m === "ange" ? "Faire le tirage|Draw names" : "Jouer|Play", "fort", "", !assez)}${!PAPIER.includes(j.id) ? "" : bt("imprimer", "Version papier|Paper version", "doux")}`}</div>`;
+  <div class="bas">${m === "chasse" ? bt("imprimer", "Voir et imprimer les indices|View and print the clues") : `${S.G && S.G.id === j.id && S.G.phase !== "fin" && m !== "ange" ? bt("reprendre", "Reprendre la partie|Resume game", "doux") : ""}${m === "ange" && S.ange ? bt("anouvre", "Ouvrir le tirage en cours|Open the current draw") + bt("commencer", "Refaire le tirage|Draw again", "doux", "", !assez) : bt("commencer", m === "ange" || m === "binomes" ? "Faire le tirage|Draw names" : "Jouer|Play", "fort", "", !assez)}${!PAPIER.includes(j.id) ? "" : bt("imprimer", "Version papier|Paper version", "doux")}`}</div>`;
 }
 function papier(j) {
   if (SECRET.includes(j.id) && !orga) return `<h1>${L("Page réservée à l’organisateur|Organizer only")}</h1><p>${L("Les réponses sont ici. Si tu joues, ne regarde pas.|The answers are here. If you are playing, do not look.")}</p><div class="bas">${bt("orga", "Je suis l’organisateur|I am the organizer")}${bt("fichecur", "Je joue, retour|I am playing, go back", "doux")}</div>`;
   const p = pioche(j.id), m = j.moteur;
   let h;
-  if (m === "chasse") { const c = p.map(x => L(x).split("=")); h = `<div class="pg">${c.map((x, i) => `<div>${i + 1}. ${esc(x[0])}</div>`).join("")}</div><h3 class="saut">${L("Réponses, pour l’organisateur seulement|Answers, for the organizer only")}</h3><ol class="pq">${c.map((x, i) => `<li>${esc(x[1])}${i + 1 < c.length ? `. ${L("Y cacher l’indice|Hide clue")} ${i + 2}${L("| there")}.` : `. ${L("Y cacher le trésor.|Hide the treasure there.")}`}</li>`).join("")}</ol>`; }
+  if (m === "bingo") h = Array.from({length:S.n}, () => `<div class="grille pbingo" style="grid-template-columns:repeat(${Math.sqrt(cote("bingo"))},1fr)">${mel(BINGO).slice(0, cote("bingo")).map(x => `<div>${esc(L(x))}</div>`).join("")}</div>`).join("");
+  else if (m === "chasse") { const c = p.map(x => L(x).split("=")); h = `<div class="pg">${c.map((x, i) => `<div>${i + 1}. ${esc(x[0])}</div>`).join("")}</div><h3 class="saut">${L("Réponses, pour l’organisateur seulement|Answers, for the organizer only")}</h3><ol class="pq">${c.map((x, i) => `<li>${esc(x[1])}${i + 1 < c.length ? `. ${L("Y cacher l’indice|Hide clue")} ${i + 2}${L("| there")}.` : `. ${L("Y cacher le trésor.|Hide the treasure there.")}`}</li>`).join("")}</ol>`; }
   else h = `<div class="pg">${p.map(x => `<div>${esc(L(x).replace("/", " / "))}</div>`).join("")}</div>`;
   return `<div class="nonimp ligne haut"><a href="#${j.id}" class="retour">${L("Retour|Back")}</a></div><h2>${esc(L(j.nom))} <small>(${L(NIV[nivDe(j.id)])})</small></h2><div class="nonimp">${bt("print", "Imprimer|Print")}</div>${h}`;
 }
@@ -311,7 +303,7 @@ function bouge(k, d) {
 const A = {
   lang: v => S.lang = +v, cat: v => S.cat = v, moins: k => bouge(k, -1), plus: k => bouge(k, 1),
   niv: v => S.niv[cur().id] = +v, theme: v => S.theme[cur().id] = v, son: v => S.son = v, epreuve: v => S.epreuve = v,
-  fiche: () => aller(S.G.id), accueil: () => aller(""), imprimer: () => aller(cur().id + "/papier"), print: () => window.print(), orga: () => orga = true, fichecur: () => aller(cur().id),
+  fiche: () => aller(S.G.id), accueil: () => aller(""), imprimer: () => aller(cur().id + "/papier"), print: () => window.print(), cache() {}, orga: () => orga = true, fichecur: () => aller(cur().id),
   retirer: v => { S.noms[cur().id].splice(+v, 1); if (cur().id === "pharisien") regleRoles(); }, oublier() { if (confirm(L("Effacer vos mots ajoutés ?|Delete your added words?"))) S.perso = []; },
   commencer() {
     const j = cur();
@@ -341,7 +333,7 @@ const A = {
   nnq: () => S.G.i++,
   perdu() { const G = S.G; G.tenu = Math.max(0, Math.round(G.duree - (G.finT - Date.now()) / 1000)); G.gagne = false; G.rec = Math.max(G.rec, G.tenu); G.phase = "bilan"; delete G.finT; },
   chgo() {
-    const l = nivDe("chaise"), [a, b] = [[12, 28], [6, 22], [5, 25]][l] || [6, 22], d = (a + Math.random() * (b - a)) * 1000;
+    const l = nivDe(cur().id), [a, b] = [[12, 28], [6, 22], [5, 25]][l] || [6, 22], d = (a + Math.random() * (b - a)) * 1000;
     audio(); Z.on = true; Z.stop = Date.now() + d;
     Z.creux = l === 2 && d > 7000 ? [Date.now() + 2500 + Math.random() * (d - 5500)] : [];
     if (S.son === "appli") musique();
@@ -364,13 +356,13 @@ let derniereVue = "";
 function dessiner() {
   const [id, page] = route(), j = jeu(id);
   let h, cle = location.hash;
-  if (!j) h = accueil();
+  if (!j) { h = pages(id, page); if (id === "aide") cle += S.aide.e; }
   else if (page === "papier" && PAPIER.includes(id)) h = papier(j);
   else if (page === "jeu" && S.G && S.G.id === id && (id !== "ange" || S.ange)) { h = `<div class="ligne haut"><a href="#${id}" class="retour">${L("Quitter|Leave")}</a>${langue()}</div>` + E[j.moteur].vue(S.G, j); cle += [S.G.phase, S.G.tour, S.G.i, S.G.qui, montre].join(); }
   else h = fiche(j);
   app.innerHTML = h;
   document.documentElement.lang = S.lang === 1 ? "en" : "fr";
-  document.title = j ? L(j.nom) : L("On joue à quoi ?|What shall we play?");
+  document.title = j ? L(j.nom) : id === "r" && RUB[page] ? L(RUB[page].nom) : L("On joue à quoi ?|What shall we play?");
   if (cle !== derniereVue) scrollTo(0, 0);
   derniereVue = cle;
   chrono(); garder();
@@ -380,7 +372,7 @@ setInterval(() => {
   const j = cur(), G = S.G;
   if (G && G.finT && Date.now() >= G.finT) { E[jeu(G.id).moteur].temps(G); dessiner(); } else chrono();
   if (Z.on) {
-    if (!j || j.id !== "chaise" || route()[1] !== "jeu") return couper();
+    if (!j || !["chaise", "statues"].includes(j.id) || route()[1] !== "jeu") return couper();
     if (Z.creux.length && Date.now() > Z.creux[0]) { Z.creux.shift(); if (Z.bus) { const g = Z.bus.gain, t = ac.currentTime; g.setValueAtTime(.05, t); g.setValueAtTime(.8, t + .7); } }
     if (Date.now() >= Z.stop) { couper(); if (S.son === "perso") bip(); G.phase = "assis"; dessiner(); }
   }
@@ -402,12 +394,10 @@ app.addEventListener("submit", e => {
     if (doubles.length) msg = `${doubles.join(", ")} : ${L("déjà dans la liste. Ajoutez une initiale.|already in the list. Add an initial.")}`;
     if (j.id === "pharisien") regleRoles();
     dessiner(); document.getElementById("nom").focus();
-  } else {
+  } else if (e.target.id === "paire") {
     const a = val("m1").replace(/[|/]/g, " "), b = val("m2").replace(/[|/]/g, " ");
     if (a && b && a.toLowerCase() !== b.toLowerCase() && !S.perso.includes(a + "/" + b)) S.perso.push(a + "/" + b);
     dessiner();
   }
 });
 addEventListener("hashchange", () => { montre = false; orga = false; choix = null; msg = ""; dessiner(); });
-dessiner();
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

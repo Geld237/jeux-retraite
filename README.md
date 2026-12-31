@@ -1,12 +1,12 @@
 # On joue à quoi ? / What shall we play?
 
-20 jeux pour une retraite entre amis, en français, en anglais et en camfranglais, avec trois niveaux de difficulté.
-La page d'accueil classe les jeux selon votre nombre et par rubrique.
+40 jeux pour une retraite entre amis, en français, en anglais et en camfranglais, avec trois niveaux de difficulté.
+L'accueil aide à choisir en cinq questions ou par rubrique. Le site propose aussi un programme de séjour et un tableau des scores.
 
 ## Mettre en ligne avec GitHub Pages
 
 1. Créez un dépôt public sur GitHub.
-2. Envoyez à la racine : `index.html`, `contenu.js`, `plus.js`, `versets.js`, `camfranglais.js`, `images.js`, `jeux.js`, `sw.js` et `README.md`.
+2. Envoyez à la racine : `index.html`, `contenu.js`, `plus.js`, `versets.js`, `nouveaux.js`, `camfranglais.js`, `images.js`, `jeux.js`, `pages.js`, `sw.js` et `README.md`.
 3. Dans **Settings > Pages**, choisissez **Deploy from a branch**, la branche `main` et le dossier `/ (root)`, puis enregistrez.
 4. L'adresse s'affiche sur cette même page une fois la publication terminée.
 
@@ -19,7 +19,7 @@ Les prénoms et les scores restent sur le téléphone utilisé.
 
 ## Modifier le contenu
 
-Le contenu est dans `contenu.js`, `plus.js` et `versets.js`, au format `français|anglais`. L'ordre de la liste `JEUX` est le classement.
+Le contenu est dans `contenu.js`, `plus.js`, `versets.js` et `nouveaux.js`, au format `français|anglais`. La ligne `CLASSEMENT`, à la fin de `nouveaux.js`, fixe l'ordre des jeux.
 
 Le camfranglais est dans `camfranglais.js`. Ce qui n'y est pas s'affiche en français.
 

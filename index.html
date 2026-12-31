@@ -84,7 +84,26 @@ dt{font-weight:800}dd{margin:0}
 #app .eteint{opacity:.55}
 .pg{display:grid;grid-template-columns:1fr 1fr;border:1px dashed}.pg div{border:1px dashed;padding:18px 10px;min-height:84px;display:grid;place-items:center;text-align:center;font-weight:700}
 .pq{list-style:decimal;padding-left:1.6em}.pq li{margin-bottom:10px;break-inside:avoid}
-@media print{body{background:#fff;color:#000;font-size:14pt}#app{max-width:none;padding:0;display:block}.nonimp{display:none}.pg{margin-top:12px}.pg div{break-inside:avoid;min-height:3cm}.saut{break-before:page}}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
+.tuiles a,.liens a,.choix{color:inherit;text-decoration:none}
+.tuiles a{display:block}.tuiles strong{display:block;font-size:19px;line-height:1.2;margin-top:10px}.tuiles span{display:block;font-size:16px;line-height:1.35;margin-top:3px}
+.tuiles a:hover strong,.liens a:hover strong{text-decoration:underline}
+@media(min-width:560px){.tuiles{grid-template-columns:1fr 1fr 1fr}}
+#app h2{margin-top:14px}
+.liens a{display:block;padding:14px 0;border-bottom:1px solid var(--ligne)}.liens strong{display:block;font-size:20px;color:var(--or)}
+.jauge{height:8px;border-radius:4px;background:var(--deep);overflow:hidden}.jauge i{display:block;height:100%;background:var(--or)}
+.pas.grand{justify-content:center;gap:24px}.pas.grand button{width:72px;min-height:72px;font-size:34px}.pas.grand b{font-size:64px;line-height:1}
+.choix{display:grid;gap:12px;background:var(--deep);border-radius:20px;padding:14px 14px 18px}#app .choix h1{font-size:40px}.choix small{color:var(--or);font-size:17px}
+.faux-bt{display:block;text-align:center;border-radius:12px;padding:14px;font-weight:800}
+.emo{letter-spacing:.06em}.face strong.emo{font-size:clamp(40px,13vw,60px);line-height:1.3}.rep{font-size:22px;font-weight:800;color:#a3301b}
+.interdits{margin-top:18px;font-size:22px;font-weight:700;color:#a3301b}.interdits li{padding:3px 0}
+.lettre{font-size:84px;line-height:1;color:var(--or);font-weight:900}
+.reps .pris{background:var(--coton);color:var(--deep)}
+.grille{display:grid;gap:6px}.grille button{background:var(--deep);padding:6px 4px;min-height:92px;font-size:14px;line-height:1.2;font-weight:700;border-radius:8px;overflow-wrap:anywhere;hyphens:auto}.grille [aria-pressed=true]{background:var(--or);color:var(--deep)}
+.pbingo{border:1px solid;margin-bottom:24px;gap:0}.pbingo div{border:1px solid;padding:8px 4px;min-height:78px;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.2}
+.tableau li{padding:14px 0;border-bottom:1px solid var(--ligne)}.tableau strong{font-size:22px;overflow-wrap:anywhere}.pts{font-size:40px;line-height:1;color:var(--or)}.tableau .puces{margin-top:10px}
+section{display:grid;gap:6px}section .jeux li{border-bottom:1px solid var(--ligne);padding-bottom:14px}section .jeux a{border:0;padding-bottom:10px}.fini a{opacity:.5}.fini strong{text-decoration:line-through}
+@media print{.pbingo{break-inside:avoid}section{break-inside:avoid}#app .jeux small{color:#000}body{background:#fff;color:#000;font-size:14pt}#app{max-width:none;padding:0;display:block}.nonimp{display:none}.pg{margin-top:12px}.pg div{break-inside:avoid;min-height:3cm}.saut{break-before:page}}
 </style>
 </head>
 <body>
@@ -92,8 +111,10 @@ dt{font-weight:800}dd{margin:0}
 <script src="contenu.js"></script>
 <script src="plus.js"></script>
 <script src="versets.js"></script>
+<script src="nouveaux.js"></script>
 <script src="camfranglais.js"></script>
 <script src="images.js"></script>
 <script src="jeux.js"></script>
+<script src="pages.js"></script>
 </body>
 </html>
