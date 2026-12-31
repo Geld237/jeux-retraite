@@ -5,12 +5,13 @@ const NIV = ["Facile|Easy", "Moyen|Medium", "Difficile|Hard", "Mélangé|Mixed"]
 const THEMES = {tout:"Tout|Everything", bible:"Bible|Bible", eglise:"Vie d’église|Church life", pays:"Au pays|Cameroon"};
 const ROLES = {D:"Disciple|Disciple", E:"Brebis égarée|Lost Sheep", P:"Pharisien|Pharisee"}, POINTS = {D:2, E:5, P:6};
 
-const DEFAUT = {epreuve:"tout", lang:/^fr/i.test(navigator.language || "fr") ? 0 : 1, n:25, niv:{}, theme:{}, eq:{}, noms:{}, vus:{}, perso:[], scores:{}, nP:1, nE:0, son:"appli", ange:null, parties:{}, tournoi:[], aide:{}, prog:{d:"deux", k:{}, f:{}}, dernier:null, ori:"tous"};
+const DEFAUT = {epreuve:"tout", lang:/^fr/i.test(navigator.language || "fr") ? 0 : 1, n:25, niv:{}, theme:{}, eq:{}, noms:{}, vus:{}, perso:[], scores:{}, nP:1, nE:0, son:"appli", ange:null, parties:{}, tournoi:[], aide:{}, prog:{d:"deux", k:{}, f:{}}, dernier:null, ori:"tous", solo:{appris:[]}};
 let S = structuredClone(DEFAUT);
 // Relit la sauvegarde ; une valeur abîmée reprend sa valeur par défaut.
 try {
   const lu = JSON.parse(localStorage.getItem(CLE)) || {}, sorte = x => x === null ? "nul" : Array.isArray(x) ? "liste" : typeof x;
   for (const k in DEFAUT) if (k in lu && (DEFAUT[k] === null || sorte(lu[k]) === sorte(DEFAUT[k]))) S[k] = lu[k];
+  if (!Array.isArray(S.solo.appris)) S.solo.appris = [];
   if (lu.G && lu.G.id) S.parties[lu.G.id] = lu.G;
   for (const id in S.parties) if (!S.parties[id] || !JEUX.some(j => j.id === id)) delete S.parties[id];
   for (const k of ["noms", "vus"]) for (const id in S[k]) if (!Array.isArray(S[k][id])) delete S[k][id];
@@ -38,8 +39,11 @@ const nivDe = id => S.niv[id] ?? (id === "interdits" ? 3 : 0);
 /* ---------- configuration selon le nombre ---------- */
 const parts = (n, k) => n % k ? `${Math.floor(n / k)} ${L("ou|or")} ${Math.floor(n / k) + 1}` : String(n / k);
 const nbEq = j => Math.max(1, Math.min(6, Math.floor(S.n / 2), Math.max(2, Math.round(S.n / (j.ideal || 6)))));
-const ok = j => S.n >= j.min && (j.mode !== "couple" || S.n === 2);
+const ok = j => S.n >= j.min && j.mode !== "solo" && (j.mode !== "couple" || S.n === 2);
+const pourQui = j => { const t = j.pour.map(k => L(PUBLICS[k])); return [t[0], ...t.slice(1).map(x => x.toLowerCase())].join(", "); };
 function config(j, n = S.n) {
+  if (j.mode === "solo") return L("À votre rythme.|At your own pace.");
+  if (j.mode === "duo") { const t = n % 2, b = (n - (t ? 3 : 0)) / 2; return n < 4 ? L("À deux.|In pairs.") : LN(t ? "Par deux : {b} binômes et un trio.|In pairs: {b} pairs and one trio." : "Par deux : {b} binômes.|In pairs: {b} pairs.", {b}); }
   if (j.mode === "couple") return n > 3 ? L("À deux. Plusieurs couples peuvent jouer en même temps, un téléphone chacun.|For two. Several couples can play at once, one phone each.") : L("À deux.|For two.");
   if (n < j.min) return LN("Il faut au moins {n} joueurs.|You need at least {n} players.", {n:j.min});
   if (j.mode === "tous") return LN("Tous ensemble, à {n}.|All {n} together.", {n});
@@ -283,15 +287,15 @@ function regleRoles() { const n = S.noms.pharisien.length; [S.nP, S.nE] = n < 5 
 
 /* ---------- version papier ---------- */
 // Pas de papier quand la liste dévoilerait les mots, les réponses ou les missions.
-const PAPIER = ["quisuisje", "chasse", "verites", "coeur", "connais", "quideux", "temoignages", "relais", "karaoke"];
+const PAPIER = ["quisuisje", "chasse", "verites", "coeur", "nousdeux", "connais", "quideux", "temoignages", "relais", "karaoke"];
 const SECRET = ["quisuisje", "chasse"];
 let orga = false;
 
 /* ---------- pages ---------- */
 const langue = () => `<div class="langue" role="group" aria-label="Langue / Language">${["Français", "English", "Camfranglais"].map((l, i) => `<button data-a="lang" data-v="${i}" aria-pressed="${S.lang === i}">${l}</button>`).join("")}</div>`;
-const rang = (j, i) => `<li><a href="#${j.id}">${image(j.id)}<span><strong>${i === null ? "" : `<b class="rang">${i + 1}</b> `}${esc(L(j.nom))}</strong><span>${esc(L(j.pitch))}</span><small>${esc(config(j))} ${duree(j)}.</small></span></a></li>`;
+const rang = (j, i) => `<li><a href="#${j.id}">${image(j.id)}<span><strong>${i === null ? "" : `<b class="rang">${i + 1}</b> `}${esc(L(j.nom))}</strong><span>${esc(L(j.pitch))}</span><small><b>${esc(pourQui(j))}.</b> ${esc(config(j))} ${duree(j)}.</small></span></a></li>`;
 const TROIS_NIV = ["nioui", "chaise", "statues", "bingo"];
-const finie = (G, j) => G.phase === "fin" || G.revele || (["devine", "minute", "ordre", "accord"].includes(j.moteur) && G.i >= G.deck.length) || (j.moteur === "chaise" && G.reste < 2);
+const finie = (G, j) => G.phase === "fin" || (j.id === "defi" && G.jour !== jourJ()) || (j.id === "puzzle" && G.i >= G.liste.length) || (j.id === "paires" && G.t.length === G.d.length) || (j.id === "motsmeles" && G.mots.every(m => m.ok)) || G.revele || (["devine", "minute", "ordre", "accord"].includes(j.moteur) && G.i >= G.deck.length) || (j.moteur === "chaise" && G.reste < 2);
 const enCours = id => { const G = S.parties[id], j = jeu(id); return !!(G && j && id !== "ange" && !finie(G, j)); };
 function fiche(j) {
   const m = j.moteur, noms = S.noms[j.id] || [], parNoms = ["pharisien", "ange", "binomes"].includes(m), n = noms.length;
@@ -300,15 +304,15 @@ function fiche(j) {
   const joueurs = parNoms ? `<h2 class="sec">${L("Qui joue ?|Who is playing?")}</h2><form class="ligne" id="ajout"><input id="nom" autocomplete="off" placeholder="Paul, Aïcha, Eric" aria-label="${L("Prénoms, séparés par des virgules|Names, separated by commas")}"><button class="doux court">${L("Ajouter|Add")}</button></form><p role="status" class="note">${esc(msg) || (n < 3 ? L("Il faut au moins 3 prénoms.|You need at least 3 names.") : m === "pharisien" && n > 12 ? `${dp(String(n))}${L("ce sera long. Faites plusieurs groupes, un téléphone chacun.|this will be long. Make several groups, one phone each.")}` : `${n} ${L("joueurs|players")}`)}</p>${n ? `<div class="puces">${noms.map((x, i) => `<button data-a="retirer" data-v="${i}" aria-label="${L("Retirer|Remove")} ${esc(x)}">${esc(x)} ×</button>`).join("")}</div>` : ""}` : "";
   const mots = m !== "pharisien" ? "" : `<h3>${L("Vos propres mots|Your own words")}</h3><form id="paire"><input id="m1" maxlength="30" placeholder="${L("Premier mot|First word")}" aria-label="${L("Premier mot|First word")}"><input id="m2" maxlength="30" placeholder="${L("Mot proche|Similar word")}" aria-label="${L("Mot proche|Similar word")}"><button class="doux">${L("Ajouter la paire|Add the pair")}</button></form><p class="note">${S.perso.length ? LN(S.perso.length > 1 ? "{n} paires ajoutées, gardées cachées.|{n} pairs added, kept hidden." : "{n} paire ajoutée, gardée cachée.|{n} pair added, kept hidden.", {n:S.perso.length}) + " " : ""}${L("Celui qui écrit les mots devrait animer, pas jouer.|Whoever writes the words should host, not play.")}</p>${S.perso.length ? bt("oublier", "Effacer ces mots|Delete these words", "doux") : ""}`;
   return `<div class="ligne haut"><a href="#${S.ori}" class="retour">${L("Retour|Back")}</a>${langue()}</div>${image(j.id)}<h1>${esc(L(j.nom))}</h1><p>${esc(L(j.pitch))}</p>
-  <p class="resume">${esc(config(j))} ${duree(j)}.</p>${prevoir.length ? `<p class="note">${dp(L("À prévoir|You need"))}${esc(prevoir.join(". "))}.</p>` : ""}${joueurs}
-  <h2 class="sec">${L("Les règles|Rules")}</h2><ol class="regles">${j.regles.map(x => `<li>${esc(L(x))}</li>`).join("")}</ol>
-  <details class="reglages"><summary>${L("Réglages|Settings")}<span>${L(NIV[nivDe(j.id)])}</span></summary>
-  <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", TROIS_NIV.includes(m) ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
+  <p class="resume"><span class="pour">${dp(L("Pour|For"))}${esc(pourQui(j).toLowerCase())}</span><br>${esc(config(j))} ${duree(j)}.</p>${prevoir.length ? `<p class="note">${dp(L("À prévoir|You need"))}${esc(prevoir.join(". "))}.</p>` : ""}${joueurs}
+  <h2 class="sec">${L("Les règles|Rules")}</h2><ol class="regles">${j.regles.map(x => `<li>${esc(L(x))}</li>`).join("")}</ol>${j.alerte ? `<p class="alerte">${esc(L(j.alerte))}</p>` : ""}
+  ${j.fixe ? "" : `<details class="reglages"><summary>${L("Réglages|Settings")}<span>${L(NIV[nivDe(j.id)])}</span></summary>
+  <h3>${L("Niveau de difficulté|Difficulty")}</h3>${puces("niv", TROIS_NIV.includes(m) || j.trois ? NIV.slice(0, 3) : NIV, nivDe(j.id))}<p class="note">${esc(L(j.niv[nivDe(j.id)] || "Un peu de tout|A bit of everything"))}</p>
   ${j.id === "versets" ? `<h3>${L("Épreuve|Challenge")}</h3>${puces("epreuve", EPREUVES, S.epreuve)}<p class="note">${L("Textes : Louis Segond 1910 en français, World English Bible en anglais.|Texts: World English Bible in English, Louis Segond 1910 in French.")}</p>` : ""}
   ${THEMABLES[j.id] ? `<h3>${L("Thème|Theme")}</h3>${puces("theme", Object.fromEntries(THEMABLES[j.id].map(t => [t, THEMES[t]])), S.theme[j.id] || "tout")}` : ""}
-  ${equipe ? pas("Équipes|Teams", "eq", S.eq[j.id] || nbEq(j), 1, 6) : ""}${j.mode === "couple" || parNoms ? "" : pas("Joueurs|Players", "n", S.n, 2, 40)}
+  ${equipe ? pas("Équipes|Teams", "eq", S.eq[j.id] || nbEq(j), 1, 6) : ""}${["couple", "solo", "duo"].includes(j.mode) || parNoms ? "" : pas("Joueurs|Players", "n", S.n, 2, 40)}
   ${m === "pharisien" && assez ? `${pas("Pharisiens|Pharisees", "nP", S.nP, S.nE ? 0 : 1, S.nP + S.nE >= maxImp ? S.nP : 9)}${pas("Brebis égarées|Lost Sheep", "nE", S.nE, S.nP ? 0 : 1, S.nP + S.nE >= maxImp ? S.nE : 9)}` : ""}${mots}
-  ${PAPIER.includes(j.id) && m !== "chasse" ? bt("imprimer", "Version papier|Paper version", "doux") : ""}</details>
+  ${PAPIER.includes(j.id) && m !== "chasse" ? bt("imprimer", "Version papier|Paper version", "doux") : ""}</details>`}
   <div class="bas">${m === "chasse" ? bt("imprimer", "Voir et imprimer les indices|View and print the clues")
     : m === "ange" && S.ange ? bt("commencer", "Refaire le tirage|Draw again", "doux", "", !assez) + bt("anouvre", "Ouvrir le tirage|Open the draw")
     : !assez ? bt("commencer", "Ajoutez au moins 3 prénoms|Add at least 3 names", "fort", "", true)
@@ -428,7 +432,7 @@ function dessiner() {
   const dit = app.querySelector("[data-dit]"), an = document.getElementById("annonce"); an.textContent = dit ? dit.textContent : "";
   chrono(); garder();
 }
-function chrono() { const e = document.getElementById("chrono"); if (e && S.G && S.G.finT) { const s = Math.max(0, Math.ceil((S.G.finT - Date.now()) / 1000)); e.textContent = s; e.classList.toggle("vite", s <= 10); } }
+function chrono() { const e = document.getElementById("chrono"); if (e && S.G && S.G.finT) { const s = Math.max(0, Math.ceil((S.G.finT - Date.now()) / 1000)); e.textContent = s > 99 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : s; e.classList.toggle("vite", s <= 10); } }
 setInterval(() => {
   const j = cur(), G = S.G;
   if (G && G.finT && Date.now() >= G.finT && route()[1] === "jeu") { E[jeu(G.id).moteur].temps(G); dessiner(); } else chrono();

@@ -1,14 +1,16 @@
 # On joue à quoi ? / What shall we play?
 
-40 jeux pour une retraite entre amis, en français, en anglais et en camfranglais, avec trois niveaux de difficulté.
+49 jeux pour une retraite entre amis, en français, en anglais et en camfranglais, avec trois niveaux de difficulté.
 L'accueil aide à choisir en quatre questions ou par envie. Le site propose aussi un programme de séjour et un tableau des scores.
 
 ## Mettre en ligne avec GitHub Pages
 
 1. Créez un dépôt public sur GitHub.
-2. Envoyez à la racine : `index.html`, `contenu.js`, `plus.js`, `versets.js`, `nouveaux.js`, `camfranglais.js`, `images.js`, `jeux.js`, `pages.js`, `sw.js` et `README.md`.
+2. Envoyez à la racine : `index.html`, `contenu.js`, `plus.js`, `versets.js`, `nouveaux.js`, `camfranglais.js`, `images.js`, `jeux.js`, `solo.js`, `pages.js`, `sw.js` et `README.md`.
 3. Dans **Settings > Pages**, choisissez **Deploy from a branch**, la branche `main` et le dossier `/ (root)`, puis enregistrez.
 4. L'adresse s'affiche sur cette même page une fois la publication terminée.
+
+Chaque jeu indique pour qui il est fait : seul, couple, amis ou connaissances, groupe de retraite (`POUR`, dans `nouveaux.js`).
 
 Chaque jeu a son propre lien : ajoutez son nom à l'adresse, par exemple `#pharisien`, `#quiz` ou `#ange`.
 

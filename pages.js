@@ -107,6 +107,7 @@ Object.assign(A, {
   ptszero() { if (confirm(L("Remettre tous les scores à zéro ?|Reset all scores?"))) S.tournoi.forEach(t => t.pts = 0); },
   // Aide au choix
   aide() { S.aide = {}; aller("aide/1"); }, aideback: () => remonter("#aide/" + (S.aide.e - 1)), aidenb: () => aller("aide/2"),
+  aidqui(v) { const n = {amis:6, groupe:25}[v]; if (!n) return aller("r/" + v); if (S.aide.qui !== v && (v === "amis" ? S.n > 12 : S.n < 8)) { S.n = n; S.eq = {}; } S.aide.qui = v; },
   aidrep(v) { const Q = S.aide, k = ["", "", "envie", "temps", "mat"][Q.e]; Q[k] = k === "envie" ? v : +v; aller("aide/" + (Q.e + 1)); },
   hasard() { const l = JEUX.filter(j => ok(j) && j.id !== S.dernier); const j = l[has(l.length)]; S.dernier = j.id; aller(j.id); },
   // Programme
@@ -122,8 +123,9 @@ const RUB = {
   savoir: {img:"versets", nom:"Quiz Bible et Cameroun|Bible and Cameroon quizzes", mot:"Versets, récits et Cameroun|Verses, stories and Cameroon", txt:"Des centaines de questions, avec la référence à chaque réponse. On apprend en jouant, même quand on perd.|Hundreds of questions, with the reference for each answer. You learn while playing, even when you lose.", quand:"Juste après un enseignement, ou avant le dîner.|Right after a teaching, or before dinner."},
   bouger: {img:"relais", nom:"Bouger|Get moving", mot:"Pour réveiller tout le monde|To wake everyone up", txt:"Courir, danser, se figer, chercher. De quoi secouer un groupe assis depuis deux heures.|Run, dance, freeze, search. Just what a group needs after two hours of sitting.", quand:"Après le déjeuner, ou entre deux enseignements.|After lunch, or between two teachings."},
   creer: {img:"karaoke", nom:"Chanter, jouer, créer|Sing, act, create", mot:"Pour les artistes, et les autres|For artists, and everyone else", txt:"Fredonner, dessiner, improviser, modeler. Le talent n’est pas demandé, c’est même plus drôle sans.|Hum, draw, improvise, sculpt. No talent needed, and it is funnier without.", quand:"En soirée, avec un public assis en demi-cercle.|In the evening, with the audience in a half circle."},
-  calme: {img:"temoignages", nom:"Se poser|Slow down", mot:"Des moments plus vrais|More honest moments", txt:"Écouter, prier, prendre soin de quelqu’un en secret. Rien à gagner ici.|Listen, pray, quietly look after someone. Nothing to win here.", quand:"Le soir, la dernière nuit, ou au bord de l’eau.|In the evening, on the last night, or by the water."},
-  couple: {img:"coeur", nom:"Jeux de couple|Games for couples", mot:"Du temps rien qu’à deux|Time for just the two of you", txt:"Pour rire l’un de l’autre, se redécouvrir et se dire ce qu’on oublie de dire.|To laugh at each other, rediscover each other and say what goes unsaid.", quand:"Pendant un temps libre, une promenade, un dîner.|During free time, a walk, a dinner."},
+  calme: {img:"temoignages", nom:"Se poser|Slow down", mot:"Des moments plus vrais|More honest moments", txt:"Écouter quelqu’un qui traverse une épreuve, témoigner, prier. Rien à gagner ici.|Listen to someone going through a trial, share, pray. Nothing to win here.", quand:"Le soir, la dernière nuit, ou au bord de l’eau.|In the evening, on the last night, or by the water."},
+  couple: {img:"nousdeux", nom:"En couple|As a couple", mot:"Du temps rien qu’à deux|Time for just the two of you", txt:"Pour rire l’un de l’autre, se redécouvrir et se dire ce qu’on oublie de dire.|To laugh at each other, rediscover each other and say what goes unsaid.", quand:"Pendant un temps libre, une promenade, un dîner.|During free time, a walk, a dinner."},
+  solo: {img:"defi", nom:"Seul|On your own", mot:"", txt:"Un quiz, un verset à apprendre ou un moment de silence. Pas besoin des autres.|A quiz, a verse to learn or a moment of silence. No one else needed.", quand:"Pendant un temps libre, un trajet, ou avant de dormir.|During free time, a trip, or before bed."},
   petit: {img:"pharisien", nom:"Petit groupe|Small group", mot:"De 3 à 12 autour d’une table|3 to 12 around a table", txt:"Tout le monde parle, tout le monde joue, personne ne regarde. À plus nombreux, faites plusieurs tables.|Everyone talks, everyone plays, nobody just watches. With more people, set up several tables.", quand:"À table, en voiture, à la fin d’un repas.|At the table, in the car, after a meal."},
   groupe: {img:"chaise", nom:"Grand groupe|Big group", mot:"De 12 à 40, tous ensemble|12 to 40, all together", txt:"Des jeux qui tiennent avec beaucoup de monde, en équipes ou tous à la fois.|Games that work with a crowd, in teams or all at once.", quand:"Quand tout le monde est réuni dans la même salle.|When everyone is in the same room."}
 };
@@ -131,19 +133,22 @@ const RUB = {
 const PRINCIPALES = {
   glace: "bingo ange verites preferes actionverite", rire: "pharisien patate nioui impro oreille histoire karaoke",
   equipe: "manches interdits blindtest quisuisje dessin mime pate", savoir: "versets quiz culture emojis quiadit proche bac ordre intrus",
-  bouger: "chaise minute chasse vraifaux statues relais", calme: "temoignages binomes coeur connais quideux adeux"
+  bouger: "chaise minute chasse vraifaux statues relais", calme: "coeur temoignages binomes",
+  couple: "nousdeux connais quideux adeux", solo: "defi serie apprendre motcache moment paires puzzle motsmeles"
 };
 const dans = c => JEUX.filter(j => j.cats.includes(c));
-const va = (j, c) => ok(j) || (c === "couple" && j.mode === "couple");
+const va = (j, c) => ok(j) || (["couple", "solo"].includes(c) && j.pour.includes(c));
 const enTete = (retour = true, h = "") => `<div class="ligne haut nonimp">${retour ? `<a href="#${h}" class="retour">${h ? L("Retour|Back") : L("Accueil|Home")}</a>` : "<span></span>"}${langue()}</div>`;
 const combien = () => pas("Vous êtes combien ?|How many are you?", "n", S.n, 2, 40);
 const ul = l => `<ul class="jeux">${l.map(j => rang(j, null)).join("")}</ul>`;
+const apart = j => ["solo", "couple"].includes(j.mode);
 // Montre les premiers jeux qui vont avec le nombre, replie le reste.
 function liste(l, montres, c) {
   const bons = l.filter(j => va(j, c)), autres = l.filter(j => !va(j, c)), haut = bons.slice(0, montres), reste = bons.slice(montres);
   return `${haut.length ? ul(haut) : `<p>${L("Aucun jeu de cette rubrique ne va avec ce nombre.|No game in this section fits that number.")}</p>`}
   ${reste.length ? `<details><summary>${LN(reste.length > 1 ? "Voir {n} autres jeux|See {n} more games" : "Voir un autre jeu|See one more game", {n:reste.length})}</summary>${ul(reste)}</details>` : ""}
-  ${autres.length ? `<details><summary>${L("Pour un autre nombre de joueurs|For a different number of players")}</summary>${ul(autres)}</details>` : ""}`;
+  ${autres.some(apart) ? `<details><summary>${L("Seul ou en couple|Solo or as a couple")}</summary>${ul(autres.filter(apart))}</details>` : ""}
+  ${autres.some(j => !apart(j)) ? `<details><summary>${L("Pour un autre nombre de joueurs|For a different number of players")}</summary>${ul(autres.filter(j => !apart(j)))}</details>` : ""}`;
 }
 function accueil() {
   const k = S.dernier && enCours(S.dernier) && S.dernier;
@@ -152,11 +157,13 @@ function accueil() {
   <a class="lien" href="#r">${L("Choisir par envie|Browse by mood")}</a></div>
   <nav class="sejour"><a href="#tous">${L("Tous les jeux|All games")}</a><a href="#programme">${L("Programme|Program")}</a><a href="#scores">${L("Scores|Scores")}</a></nav>`;
 }
-const envies = () => `${enTete()}<h1>${L("Vous avez envie de quoi ?|What are you in the mood for?")}</h1><div class="tuiles">${Object.keys(PRINCIPALES).map(k => `<a href="#r/${k}">${image(RUB[k].img)}<strong>${esc(L(RUB[k].nom))}</strong></a>`).join("")}</div>`;
+const tuiles = l => `<div class="tuiles">${l.map(k => `<a href="#r/${k}">${image(RUB[k].img)}<strong>${esc(L(RUB[k].nom))}</strong></a>`).join("")}</div>`;
+const envies = () => `${enTete()}<h1>${L("Vous avez envie de quoi ?|What are you in the mood for?")}</h1><h2 class="sec">${L("Entre amis ou en groupe|With friends or a group")}</h2>${tuiles(["glace", "rire", "equipe", "savoir", "bouger", "calme"])}<h2 class="sec">${L("Seul ou à deux|Alone or as a couple")}</h2>${tuiles(["solo", "couple"])}`;
 function rubrique(k) {
-  const r = RUB[k], p = PRINCIPALES[k], l = p ? p.split(" ").map(jeu) : dans(k), deux = k === "calme" ? l.filter(j => j.mode === "couple") : [];
-  return `${enTete(true, "r")}${image(r.img)}<h1>${esc(L(r.nom))}</h1><p>${esc(L(r.txt))}</p><p class="note">${esc(L(r.quand))}</p>${k === "couple" ? "" : combien()}
-  ${liste(l.filter(j => !deux.includes(j)), 3, k)}${deux.length ? `<h2 class="sec">${L("À deux, pour les couples|For two, for couples")}</h2>${ul(deux)}` : ""}`;
+  const r = RUB[k], p = PRINCIPALES[k] ? PRINCIPALES[k].split(" ").map(jeu) : dans(k), seul = ["solo", "couple"].includes(k);
+  const l = seul ? [...p, ...JEUX.filter(j => j.pour.includes(k) && !p.includes(j))] : p;
+  return `${enTete(true, "r")}${image(r.img)}<h1>${esc(L(r.nom))}</h1><p>${esc(L(r.txt))}</p><p class="note">${esc(L(r.quand))}</p>${seul ? "" : combien()}
+  ${liste(l, seul ? 99 : 3, k)}`;
 }
 
 /* ---------- aide au choix ---------- */
@@ -166,28 +173,31 @@ const MATS = {0:"Juste un téléphone|Just a phone", 1:"Du papier et des stylos|
 const debutMin = j => /h/.test(j.duree) ? 60 : parseInt(j.duree);
 const convient = j => debutMin(j) <= S.aide.temps && (MATN[j.id] || 0) <= S.aide.mat;
 function conseils() {
-  const q = S.aide, c = q.envie, p = (PRINCIPALES[c] || "").split(" "), l = JEUX.filter(j => va(j, c) && (c === "tout" || j.cats.includes(c) || p.includes(j.id)));
+  const q = S.aide, c = q.envie, p = (PRINCIPALES[c] || "").split(" "), l = JEUX.filter(j => ok(j) && j.pour.includes(q.qui || "groupe") && (c === "tout" || j.cats.includes(c) || p.includes(j.id)));
   const note = j => (convient(j) ? 0 : 100) + (q.temps === 60 && debutMin(j) < 15 ? 3 : 0) + (p.includes(j.id) ? 0 : 1.5) + JEUX.indexOf(j) / 10;
   l.sort((a, b) => note(a) - note(b));
   return l.filter((j, i) => i === 0 || convient(j)).slice(0, 4);
 }
 function pageAide(n) {
-  const q = S.aide; q.e = Math.min(Math.max(1, +n || 1), !q.envie ? 2 : q.temps === undefined ? 3 : q.mat === undefined ? 4 : 5);
+  const q = S.aide; q.e = Math.min(Math.max(1, +n || 1), !q.qui ? 1 : !q.envie ? 2 : q.temps === undefined ? 3 : q.mat === undefined ? 4 : 5);
   const rep = o => `<div class="reps">${Object.entries(o).map(([k, v]) => `<button data-a="aidrep" data-v="${k}" aria-pressed="${String(q[["", "", "envie", "temps", "mat"][q.e]]) === k}">${esc(L(v))}</button>`).join("")}</div>`;
   const tete = `${enTete()}${q.e < 5 ? `<p class="note">${L("Question|Question")} ${q.e}/4</p><div class="jauge"><i style="width:${q.e * 25}%"></i></div>` : ""}`, retour = `<div class="bas">${bt("aideback", "Question précédente|Previous question", "doux")}</div>`;
-  if (q.e === 1) return `${tete}<h1>${L("Vous êtes combien ?|How many are you?")}</h1><div class="pas grand"><button data-a="moins" data-v="n" aria-label="${L("Moins|Less")}" ${S.n <= 2 ? "disabled" : ""}>−</button><b>${S.n}</b><button data-a="plus" data-v="n" aria-label="${L("Plus|More")}" ${S.n >= 40 ? "disabled" : ""}>+</button></div><div class="puces">${[2, 4, 8, 12, 25, 40].map(x => `<button data-a="nb" data-v="${x}" aria-pressed="${S.n === x}">${x}</button>`).join("")}</div><div class="bas">${bt("aidenb", "Continuer|Continue")}</div>`;
+  if (q.e === 1) {
+    const g = ["amis", "groupe"].includes(q.qui);
+    return `${tete}<h1>${L("C’est pour qui ?|Who is it for?")}</h1><div class="reps">${Object.entries(PUBLICS).map(([k, v]) => `<button data-a="aidqui" data-v="${k}" aria-pressed="${q.qui === k}">${esc(L(v))}</button>`).join("")}</div>
+    ${g ? `<h2>${L("Vous êtes combien ?|How many are you?")}</h2><div class="pas grand"><button data-a="moins" data-v="n" aria-label="${L("Moins|Less")}" ${S.n <= 2 ? "disabled" : ""}>−</button><b>${S.n}</b><button data-a="plus" data-v="n" aria-label="${L("Plus|More")}" ${S.n >= 40 ? "disabled" : ""}>+</button></div><div class="bas">${bt("aidenb", "Continuer|Continue")}</div>` : ""}`;
+  }
   if (q.e === 2) {
-    const cles = (S.n === 2 ? ["couple"] : []).concat(Object.keys(PRINCIPALES)).filter(k => JEUX.some(j => va(j, k) && (j.cats.includes(k) || (PRINCIPALES[k] || "").split(" ").includes(j.id))));
+    const cles = Object.keys(PRINCIPALES).filter(k => !["solo", "couple"].includes(k) && JEUX.some(j => ok(j) && j.pour.includes(q.qui || "groupe") && (j.cats.includes(k) || (PRINCIPALES[k] || "").split(" ").includes(j.id))));
     return `${tete}<h1>${L("Vous avez envie de quoi ?|What are you in the mood for?")}</h1>${rep({...Object.fromEntries(cles.map(k => [k, RUB[k].nom])), tout:"Peu importe, surprenez-nous|Anything, surprise us"})}${retour}`;
   }
   if (q.e === 3) return `${tete}<h1>${L("Vous avez combien de temps ?|How much time do you have?")}</h1>${rep(TEMPS)}${retour}`;
   if (q.e === 4) return `${tete}<h1>${L("Vous avez quoi sous la main ?|What do you have on hand?")}</h1>${rep(MATS)}${retour}`;
   const [p, ...x] = conseils();
   if (!p) return `${tete}<h1>${L("Rien ne colle parfaitement|Nothing fits perfectly")}</h1><p>${L("Changez d’envie ou de nombre, et ça ira.|Change your mood or number and it will work.")}</p><div class="bas">${bt("aide", "Recommencer|Start again")}</div>`;
-  return `${tete}<p class="note">${convient(p) ? L("Je vous conseille|My pick for you") : L("Le plus proche de ce que vous cherchez|The closest match")}</p><a class="choix" href="#${p.id}">${image(p.id)}<h1>${esc(L(p.nom))}</h1><p>${esc(L(p.pitch))}</p><small>${esc(config(p))} ${duree(p)}. ${esc(L(p.mat))}.</small><span class="fort faux-bt">${L("Voir ce jeu|See this game")}</span></a>
+  return `${tete}<p class="note">${convient(p) ? L("Je vous conseille|My pick for you") : L("Le plus proche de ce que vous cherchez|The closest match")}</p><a class="choix" href="#${p.id}">${image(p.id)}<h1>${esc(L(p.nom))}</h1><p>${esc(L(p.pitch))}</p><small><b>${esc(pourQui(p))}.</b> ${esc(config(p))} ${duree(p)}. ${esc(L(p.mat))}.</small><span class="fort faux-bt">${L("Voir ce jeu|See this game")}</span></a>
   ${x.length ? `<h2 class="sec">${L("Sinon|Otherwise")}</h2>${ul(x)}` : ""}<div class="bas">${bt("aide", "Recommencer|Start again", "doux")}</div>`;
 }
-A.nb = v => { S.n = +v; S.eq = {}; };
 
 /* ---------- programme du séjour ---------- */
 const DUREES = {soir:"Une soirée|One evening", jour:"Une journée|One day", deux:"48 heures|48 hours", trois:"3 jours|3 days"};
@@ -200,7 +210,7 @@ const MOMENTS = [
   ["soiree", "La grande soirée|The big evening", "Les équipes, les points, la mauvaise foi.|Teams, points and excuses.", "deux trois", [["manches", "interdits", "emojis"], ["blindtest", "impro", "karaoke"]]],
   ["matin2", "Le matin du troisième jour|Third morning", "On connaît mieux son voisin, on va plus loin.|You know each other better, so go deeper.", "trois", [["quiz", "ordre", "intrus", "bac"], ["binomes", "preferes"]]],
   ["aprem2", "Le dernier après-midi|Last afternoon", "La revanche des équipes.|The teams’ rematch.", "trois", [["minute", "relais", "culture"], ["impro", "histoire", "pate"]]],
-  ["veillee", "La dernière veillée|Last night", "On baisse la lumière et la voix.|Lower the lights and the voices.", "soir jour deux trois", [["temoignages", "binomes"]]],
+  ["veillee", "La dernière veillée|Last night", "On baisse la lumière et la voix.|Lower the lights and the voices.", "soir jour deux trois", [["temoignages", "binomes"], ["coeur"]]],
   ["depart", "Le départ|Departure", "Chacun devine son ange, puis on révèle tout.|Everyone guesses their angel, then all is revealed.", "jour deux trois", [["ange", "binomes"]]]
 ];
 function pageProgramme() {
@@ -212,6 +222,7 @@ function pageProgramme() {
     const libres = S.prog.k[cle] || id === "depart" ? p : p.filter(j => !vus.includes(j.id)), liste = libres.length ? libres : p, j = liste[(S.prog.k[cle] || 0) % liste.length]; vus.push(j.id);
     return `<li class="${S.prog.f[cle] ? "fini" : ""}"><a href="#${j.id}">${image(j.id)}<span><strong>${esc(L(j.nom))}</strong><small>${esc(config(j))} ${duree(j)}.</small></span></a><div class="puces nonimp"><button data-a="fait" data-v="${cle}" aria-pressed="${!!S.prog.f[cle]}">${L("Fait|Done")}</button>${p.length > 1 ? `<button data-a="change" data-v="${cle}">${L("Changer|Swap")}</button>` : ""}</div></li>`;
   }).join("")}</ul></section>`).join("")}
+  <section class="nonimp"><h2>${L("Les temps libres|Free time")}</h2><p>${L("Chacun son rythme.|Everyone at their own pace.")}</p><div class="puces"><a class="lien" href="#r/solo">${L("Jeux en solo|Solo games")}</a><a class="lien" href="#r/couple">${L("Jeux de couple|Games for couples")}</a></div></section>
   <p>${L("Gardez toujours Ni oui ni non en réserve pour un trou de dix minutes.|Always keep Neither Yes nor No in reserve for a ten-minute gap.")}</p><div class="bas nonimp">${bt("print", "Imprimer|Print")}${bt("progzero", "Tout décocher|Untick everything", "doux")}</div>`;
 }
 function pageScores() {

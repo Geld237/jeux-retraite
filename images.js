@@ -53,7 +53,8 @@ const IMG = (() => {
       tr("M80 58L80 78M80 62L62 50M80 62L98 50M80 78L66 92M80 78L95 91", R, 7) + tete(80, 42, 12, P1, {b:"o"}) + noteM(26, 12, C, 1) + noteM(118, 14, C, 1),
     nioui: () => sol(B) + buste(80, 62, 21, P3, O, {b:"-"}) +
       [[8, 1, "OUI|YES"], [102, -1, "NON|NO"]].map(([x, q, t]) => bulle(x, 14, 50, 28, C, -q) + txt(x + 25, 34, L(t), 17, N) + tr(`M${x + 5} 39L${x + 45} 17`, R, 5)).join(""),
-    coeur: () => sol(B) + buste(38, 58, 17, P1, V, {dx:4}) + buste(122, 58, 17, P2, O, {dx:-4, nattes:true}) + coeur(80, 34, 1.5, R),
+    coeur: () => sol(B) + buste(44, 62, 18, P1, V, {b:"-", dx:2}) + buste(112, 56, 18, P2, O, {dx:-4, nattes:true}) + tr("M96 92Q80 84 66 88", O, 10) + cer(64, 88, 6.500, P2) + bulle(26, 10, 46, 26, C) + tr("M38 23h2M48 23h2M58 23h2", N, 5),
+    nousdeux: () => sol(B) + buste(38, 58, 17, P1, V, {dx:4}) + buste(122, 58, 17, P2, O, {dx:-4, nattes:true}) + coeur(80, 34, 1.5, R),
     mime: () => sol(B) + tr("M80 58V84M80 62L50 44M80 62L110 44M80 84L64 108M80 84L98 108", C, 8) + tete(80, 42, 14, P2, {b:"-"}) +
       cer(48, 42, 6, P2) + cer(112, 42, 6, P2) + tr("M32 34q-6 8 0 18M22 28q-10 14 0 30M128 34q6 8 0 18M138 28q10 14 0 30", O, 3.5),
     connais: () => sol(B) + buste(36, 46, 15, P3, R, {dx:4, nattes:true}) + buste(124, 46, 15, P1, V, {dx:-4}) +
@@ -90,7 +91,15 @@ const IMG = (() => {
     intrus: () => [[46, 38], [114, 38], [46, 86]].map(([x, y]) => cer(x, y, 19, B) + cer(x - 6, y - 3, 2.5, C) + cer(x + 6, y - 3, 2.5, C) + tr(`M${x - 7} ${y + 6}q7 6 14 0`, C, 3)).join("") + g("rotate(8 114 86)", rec(95, 67, 38, 38, O, 5) + cer(108, 83, 2.5, N) + cer(120, 83, 2.5, N) + tr("M107 94q7-6 14 0", N, 3)),
     histoire: () => livre(80, 62, 1, lignes(-39, 9, 30, 4), lignes(9, 9, 30, 4)) + tr("M80 54Q60 40 76 28T92 6", O, 4, 'stroke-dasharray="1 8"') + pl("M40 40l14-12 14 12zM44 40h20v12H44z", V) + cer(110, 34, 9, O) + pl("M22 26l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z", R),
     adeux: () => sol(V) + cer(126, 24, 11, O) + tr("M58 66V88M58 88l-9 20M58 88l10 20M58 70L44 84", R, 8) + tr("M102 66V88M102 88l-10 20M102 88l9 20M102 70l14 14", O, 8) + tr("M58 70L80 84", R, 7) + tr("M102 70L80 84", O, 7) + tete(58, 48, 13, P1, {dx:3}) + tete(102, 48, 13, P2, {dx:-3, nattes:true}) + coeur(80, 18, 1, R),
-    binomes: () => sol(B) + buste(36, 54, 16, P3, V, {b:"-"}) + buste(124, 54, 16, P2, R, {b:"-", nattes:true}) + pl("M80 14C86 24 91 28 89 36C87 43 73 43 71 36C69 28 74 24 80 14z", O) + rec(72, 46, 16, 44, C, 3) + rec(62, 88, 36, 8, O, 3)
+    binomes: () => sol(B) + buste(36, 54, 16, P3, V, {b:"-"}) + buste(124, 54, 16, P2, R, {b:"-", nattes:true}) + pl("M80 14C86 24 91 28 89 36C87 43 73 43 71 36C69 28 74 24 80 14z", O) + rec(72, 46, 16, 44, C, 3) + rec(62, 88, 36, 8, O, 3),
+    defi: () => rec(26, 14, 80, 92, C, 8) + rec(26, 14, 80, 24, R, 8) + rec(26, 28, 80, 10, R) + tr("M44 8v14M88 8v14", N, 5) + txt(66, 86, "10", 42, N) + cer(120, 82, 22, V) + tr("M109 82l8 8 14-16", C, 6),
+    serie: () => [0, 1, 2, 3].map(i => cer(24 + i * 30, 84 - i * 14, 13, V) + tr(`M${18 + i * 30} ${84 - i * 14}l5 5 8-10`, C, 4)).join("") + pl("M138 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z", O) + tr("M12 108H148", B, 5),
+    apprendre: () => rec(18, 14, 124, 92, C, 8) + tr("M34 36h40M84 36h40M34 58h22M100 58h24M34 80h34", N, 5) + rec(64, 50, 28, 16, O, 4) + rec(76, 72, 48, 16, O, 4),
+    puzzle: () => rec(14, 22, 62, 26, B, 6) + tr("M26 35h38", C, 4) + rec(84, 22, 62, 26, V, 6) + tr("M96 35h38", C, 4) + g("rotate(-6 60 78)", rec(22, 64, 72, 28, O, 6) + tr("M34 78h48", N, 4)) + tr("M112 96V66M102 76l10-11 10 11", C, 5),
+    motcache: () => [0, 1, 2, 3, 4].map(i => rec(14 + i * 27, 72, 23, 32, C, 4) + (i === 0 || i === 3 ? txt(25.500 + i * 27, 96, "MOÏSE"[i], 20, N) : "")).join("") + [0, 1, 2].map(i => rec(48 + i * 26, 34, 10, 26, C, 2) + (i < 2 ? pl(`M${53 + i * 26} 12c5 8 6 10 5 14c-1 4-9 4-10 0c-1-4 1-8 5-14z`, O) : tr(`M${53 + i * 26} 30q-5-6 0-10`, "#8790b8", 2.5))).join(""),
+    paires: () => [0, 1, 2].map(i => rec(14 + i * 46, 10, 40, 46, i === 1 ? C : B, 6) + rec(14 + i * 46, 64, 40, 46, i === 2 ? C : B, 6)).join("") + [[34, 33], [126, 33], [34, 87], [80, 87]].map(([x, y]) => cer(x, y, 10, "none", `stroke="${C}" stroke-width="3" stroke-dasharray="4 3"`)).join("") + coeur(80, 24, 1, R) + coeur(126, 78, 1, R),
+    motsmeles: () => rec(28, 8, 104, 104, C, 6) + rec(34, 36, 92, 20, O, 10) + ["LUCAN", "DAVID", "EROSI", "NMARC"].map((m, y) => [...m].map((c, x) => txt(44 + x * 18, 28 + y * 24 - (y ? 1 : 0), c, 16, N)).join("")).join(""),
+    moment: () => rec(0, 96, 160, 24, V) + cer(124, 28, 13, C) + cer(130, 24, 12, N) + [[20, 20], [50, 12], [78, 26], [96, 10]].map(([x, y]) => cer(x, y, 1.8, C)).join("") + tr("M62 100Q80 84 98 100", R, 12) + pl("M62 98V84Q62 66 80 66T98 84V98z", R) + tete(80, 52, 14, P1, {b:"s"}) + tr("M34 96V60M34 76l-10-8M34 70l10-8", P2, 5) + cer(34, 52, 16, V)
   };
 })();
 const image = (id, cadre) => IMG[id] ? `<svg class="image" viewBox="0 0 160 120" ${cadre ? 'preserveAspectRatio="xMidYMax slice"' : ""} aria-hidden="true" focusable="false">${IMG[id]()}</svg>` : "";

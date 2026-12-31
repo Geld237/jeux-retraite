@@ -1,5 +1,5 @@
 "use strict";
-// Vingt jeux de plus. Même format que contenu.js : français|anglais, trois niveaux.
+// Les jeux ajoutés ensuite. Même format que contenu.js : français|anglais, trois niveaux.
 
 // Mots interdits : mot=interdits séparés par des virgules
 const INTERDITS = N3(
@@ -434,7 +434,94 @@ nv("binomes", "Binômes de prière|Prayer Partners", "Un tirage au sort, deux pe
  ["L’appli forme les binômes. Si vous êtes en nombre impair, il y a un trio.|The app makes the pairs. With an odd number, there is one trio.", "Chaque binôme trouve un coin tranquille et suit l’invitation proposée.|Each pair finds a quiet spot and follows the suggested prompt.", "On peut prier en silence. Personne n’est obligé de parler.|You may pray silently. Nobody has to speak."],
  ["Simple|Simple", "Plus personnel|More personal", "Profond|Deep"]));
 
+/* ---------- Cœur à cœur : écouter quelqu'un qui traverse quelque chose ---------- */
+const ECOUTE = N3(
+`Comment vas-tu, vraiment ?|How are you, really?
+Qu’est-ce qui t’a fait du bien cette semaine ?|What did you good this week?
+Qu’est-ce qui t’a fatigué ces derniers temps ?|What has worn you out lately?
+Avec qui te sens-tu libre d’être toi-même ?|With whom do you feel free to be yourself?
+Qu’est-ce qui occupe le plus tes pensées en ce moment ?|What is on your mind most right now?
+De quoi as-tu besoin aujourd’hui : parler, rire ou te reposer ?|What do you need today: to talk, to laugh or to rest?
+Qu’est-ce qui te redonne de la force quand tu es à plat ?|What gives you strength when you are drained?
+Quelle nouvelle n’as-tu encore dite à personne ici ?|What news have you not told anyone here yet?
+Quand as-tu pris du temps pour toi la dernière fois ?|When did you last take time for yourself?
+Comment aimes-tu qu’on prenne de tes nouvelles ?|How do you like people to check in on you?`,
+`Qu’est-ce qui te pèse en ce moment ?|What is weighing on you right now?
+Y a-t-il quelque chose que tu portes seul ?|Is there something you are carrying alone?
+Qu’est-ce que les gens ne voient pas quand ils te croisent ?|What do people not see when they run into you?
+Quelle phrase t’a blessé alors qu’on voulait t’aider ?|Which words hurt you when someone was trying to help?
+Qu’est-ce que tu aimerais qu’on comprenne de ta situation ?|What would you like people to understand about your situation?
+Qu’est-ce qui a changé pour toi cette année ?|What has changed for you this year?
+Qu’est-ce qui t’aide à tenir, même un peu ?|What helps you hold on, even a little?
+Quelle aide n’oses-tu pas demander ?|What help do you not dare ask for?
+De quoi es-tu fier malgré tout ?|What are you proud of despite everything?
+Où en es-tu avec Dieu dans tout ça ?|Where are you with God in all of this?`,
+`Quelle perte ou quel changement te fait encore mal ?|Which loss or change still hurts?
+Dans les moments les plus durs, qu’est-ce qui se passe en toi ?|In the hardest moments, what goes on inside you?
+Qui était là pour toi, et qui t’a manqué ?|Who was there for you, and who did you miss?
+Qu’aurais-tu aimé entendre à ce moment-là ?|What would you have liked to hear back then?
+Quelle question poses-tu à Dieu sans avoir de réponse ?|What question do you ask God without getting an answer?
+Qui peux-tu appeler quand ça ne va pas ?|Who can you call when things are not okay?
+Qu’est-ce que tu voudrais déposer aujourd’hui ?|What would you like to lay down today?
+Qu’est-ce que je peux faire pour toi cette semaine, concrètement ?|What can I do for you this week, in practice?
+Veux-tu qu’on prie ensemble, ou que je reste simplement là ?|Would you like us to pray together, or for me to simply stay here?
+Qu’est-ce qui te donne une raison d’espérer, même petite ?|What gives you a reason to hope, even a small one?`);
+const ECOUTER = T(`Laisse un silence avant de répondre. Il a peut-être autre chose à dire.|Leave a silence before you answer. They may have more to say.
+Redis avec tes mots ce que tu as compris.|Say back in your own words what you understood.
+Pas de conseil, sauf si on te le demande.|No advice, unless they ask for it.
+« Merci de me le dire » suffit souvent.|“Thank you for telling me” is often enough.
+Évite « moi aussi, une fois… ». C’est son histoire.|Avoid “me too, once…”. This is their story.
+Demande : « Tu veux en dire plus, ou on s’arrête là ? »|Ask: “Do you want to say more, or shall we stop there?”
+Évite « ça va passer » et « il y a pire ».|Avoid “it will pass” and “others have it worse”.
+Regarde la personne, pas le téléphone.|Look at the person, not at the phone.`);
+
+/* ---------- Jeux en solo ---------- */
+const DUOS = N3(
+`David=Fronde|David=Sling; Noé=Arche|Noah=Ark; Moïse=Bâton|Moses=Staff; Samson=Cheveux|Samson=Hair; Jonas=Poisson|Jonah=Fish; Daniel=Lions|Daniel=Lions; Judas=30 pièces|Judas=30 coins; Pierre=Coq|Peter=Rooster; Joseph=Tunique|Joseph=Coat; Ève=Serpent|Eve=Serpent`,
+`Zachée=Sycomore|Zacchaeus=Sycamore; Salomon=Sagesse|Solomon=Wisdom; Élie=Corbeaux|Elijah=Ravens; Luc=Médecin|Luke=Doctor; Ruth=Boaz|Ruth=Boaz; Esther=Couronne|Esther=Crown; Thomas=Doute|Thomas=Doubt; Abraham=Étoiles|Abraham=Stars; Jacob=Échelle|Jacob=Ladder; Gédéon=Toison|Gideon=Fleece`,
+`Lydie=Pourpre|Lydia=Purple; Naaman=Lèpre|Naaman=Leprosy; Jaël=Pieu|Jael=Tent peg; Eutychus=Fenêtre|Eutychus=Window; Balaam=Ânesse|Balaam=Donkey; Absalom=Arbre|Absalom=Tree; Néhémie=Muraille|Nehemiah=Wall; Amos=Tekoa|Amos=Tekoa; Naboth=Vigne|Naboth=Vineyard; Malchus=Oreille|Malchus=Ear`);
+const MOMENT = N3(
+`Quel mot te touche le plus dans ce verset ?|Which word in this verse touches you most?; De quoi veux-tu dire merci aujourd’hui ?|What do you want to give thanks for today?; Qu’est-ce que tu veux garder pour ta journée ?|What do you want to keep for your day?; À qui ce verset te fait-il penser ?|Who does this verse remind you of?`,
+`Qu’est-ce que ce verset dit de ta semaine ?|What does this verse say about your week?; Qu’est-ce que tu aimerais confier maintenant ?|What would you like to entrust now?; Quel petit pas peux-tu faire aujourd’hui ?|What small step can you take today?; À qui pourrais-tu faire du bien avec ce verset ?|Who could you do good to with this verse?`,
+`Qu’est-ce que tu as du mal à croire dans ce verset ?|What do you find hard to believe in this verse?; Qu’est-ce que tu n’as pas encore osé dire dans ta prière ?|What have you not yet dared to say in prayer?; Qu’est-ce que tu veux lâcher ?|What do you want to let go of?; Si ce verset était vrai pour toi ce soir, qu’est-ce qui changerait ?|If this verse were true for you tonight, what would change?`);
+const solo = (id, nom, pitch, duree, moteur, regles, niv, plus) => JEUX.push(nv(id, nom, pitch, ["solo"], "solo", 1, 1, 0, duree, TEL, RIEN, moteur, regles, niv, plus));
+JEUX.push(nv("nousdeux", "Rien que nous deux|Just Us Two", "Des questions pour se retrouver, en couple.|Questions to reconnect as a couple.", ["couple"], "couple", 2, 2, 0, "20–40", "Un téléphone, un coin tranquille|One phone, a quiet spot", RIEN, "cartes",
+ ["Tirez une question. L’un répond, l’autre écoute sans couper.|Draw a question. One answers, the other listens without interrupting.", "Puis on inverse, sur la même question.|Then swap, with the same question.", "On peut toujours passer, sans se justifier.|You may always skip, no explanation needed."],
+ ["Doux|Gentle", "Sincère|Honest", "Profond|Deep"]));
+solo("defi", "Le défi du jour|Daily Challenge", "Dix questions, les mêmes pour tout le monde aujourd’hui.|Ten questions, the same for everyone today.", "5", "defi",
+ ["Répondez aux dix questions du jour, seul et sans chercher.|Answer today’s ten questions, alone and without looking them up.", "Partagez votre score : les autres ont eu les mêmes questions.|Share your score: everyone else had the same questions.", "Dix nouvelles questions arrivent demain.|Ten new questions arrive tomorrow."],
+ ["Mélangé|Mixed", "Mélangé|Mixed", "Mélangé|Mixed"], {fixe:true});
+solo("serie", "Sans faute|Perfect Streak", "Répondre juste, encore et encore. Une erreur, et c’est fini.|Answer right, again and again. One mistake and it is over.", "5–10", "serie",
+ ["Chaque bonne réponse allonge votre série.|Each right answer extends your streak.", "À la première erreur, la série s’arrête.|The first mistake ends it.", "Votre record est gardé sur ce téléphone.|Your best is kept on this phone."],
+ ["Les grands récits|The great stories", "Personnages et lieux|People and places", "Les détails|The details"]);
+solo("apprendre", "Apprendre un verset|Learn a Verse", "Les mots s’effacent peu à peu. À la fin, vous le savez.|The words fade bit by bit. By the end, you know it.", "5–10", "apprendre",
+ ["Lisez le verset à voix haute.|Read the verse aloud.", "Cachez quelques mots, puis redites-le en entier. Touchez un trou pour vérifier.|Hide a few words, then say it all again. Tap a gap to check.", "Quand tout est caché et que vous le savez encore, gardez-le.|When everything is hidden and you still know it, keep it."],
+ ["Versets très connus|Very well-known verses", "Versets qu’on aime citer|Verses people love to quote", "Pour aller plus loin|To go further"]);
+solo("puzzle", "Verset en morceaux|Verse Puzzle", "Remettre le verset dans l’ordre, morceau par morceau.|Put the verse back in order, piece by piece.", "5", "puzzle",
+ ["Touchez les morceaux dans le bon ordre.|Tap the pieces in the right order.", "Un mauvais morceau compte comme une erreur, et on continue.|A wrong piece counts as a mistake, and you go on.", "Visez zéro erreur sur cinq versets.|Aim for zero mistakes over five verses."],
+ ["Versets très connus|Very well-known verses", "Versets qu’on aime citer|Verses people love to quote", "Pour ceux qui lisent leur Bible|For those who read their Bible"]);
+solo("motcache", "Le mot caché|Hidden Word", "Trouver le nom, lettre par lettre, avant que les bougies s’éteignent.|Find the name, letter by letter, before the candles go out.", "5", "motcache",
+ ["Touchez une lettre. Si elle est dans le mot, elle apparaît partout.|Tap a letter. If it is in the word, it shows everywhere.", "Sinon, une bougie s’éteint. Vous en avez sept.|If not, a candle goes out. You have seven."],
+ ["Noms célèbres|Famous names", "Noms connus|Known names", "Noms rares|Rare names"]);
+solo("paires", "Les paires|Matching Pairs", "Retrouver qui va avec quoi, de mémoire.|Match who goes with what, from memory.", "5", "paires",
+ ["Retournez deux cartes. David va avec sa fronde, Noé avec son arche.|Turn over two cards. David goes with his sling, Noah with his ark.", "Si elles vont ensemble, elles restent. Sinon, elles se retournent.|If they match, they stay. If not, they flip back.", "Trouvez toutes les paires en peu de coups.|Find every pair in as few moves as you can."],
+ ["6 paires faciles|6 easy pairs", "8 paires|8 pairs", "10 paires rares|10 rare pairs"], {trois:true});
+solo("motsmeles", "Mots mêlés|Word Search", "Six noms bibliques cachés dans une grille.|Six Bible names hidden in a grid.", "5–10", "motsmeles",
+ ["Touchez la première lettre d’un mot, puis la dernière.|Tap the first letter of a word, then the last.", "Les noms se lisent en ligne, en colonne ou en diagonale selon le niveau.|Names run across, down or diagonally, depending on the level."],
+ ["Lignes et colonnes|Rows and columns", "Avec des diagonales|With diagonals", "Aussi à l’envers|Backwards too"], {trois:true});
+solo("moment", "Un moment à part|A Moment Apart", "Un verset, deux questions et du silence.|A verse, two questions and silence.", "5–15", "moment",
+ ["Installez-vous dans un endroit calme, avec un carnet si vous en avez un.|Settle somewhere quiet, with a notebook if you have one.", "Lisez le verset deux fois, lentement.|Read the verse twice, slowly.", "Gardez le silence jusqu’au son, puis répondez pour vous seul.|Keep silent until the sound, then answer just for yourself."],
+ ["Une minute de silence|One minute of silence", "Trois minutes|Three minutes", "Cinq minutes|Five minutes"], {trois:true});
+
+/* ---------- Pour qui est chaque jeu ---------- */
+const PUBLICS = {solo:"Seul|Solo", couple:"Couple|Couples", amis:"Amis ou connaissances|Friends or acquaintances", groupe:"Groupe de retraite|Retreat group"};
+const POUR = {
+  couple: "nousdeux quideux adeux", amis: "actionverite", "amis couple": "connais", groupe: "bingo chasse relais binomes vraifaux statues chaise",
+  "amis groupe couple": "coeur preferes nioui"
+};
+JEUX.forEach(j => { const p = Object.keys(POUR).find(k => POUR[k].split(" ").includes(j.id)); j.pour = (j.mode === "solo" ? "solo" : p || "amis groupe").split(" "); });
+
 // Rubriques en plus pour les premiers jeux, puis classement général, du meilleur au moins bon
 Object.entries({pharisien:["rire"], manches:["rire"], quiz:["savoir"], versets:["savoir"], blindtest:["creer"], karaoke:["creer"], dessin:["creer"], pate:["creer"], mime:["creer", "rire"], nioui:["rire"], chasse:["savoir"], verites:["rire"], quisuisje:["rire"], temoignages:[], ange:[]}).forEach(([id, c]) => JEUX.find(j => j.id === id).cats.push(...c));
-const CLASSEMENT = "pharisien manches interdits blindtest quiz ange emojis versets patate quisuisje dessin verites quiadit bingo chaise preferes minute nioui coeur vraifaux culture impro mime proche connais actionverite chasse oreille statues bac temoignages ordre adeux quideux relais intrus histoire karaoke binomes pate".split(" ");
+const CLASSEMENT = "pharisien manches interdits blindtest quiz ange emojis versets patate quisuisje dessin verites quiadit bingo chaise preferes minute nioui coeur defi vraifaux culture impro mime proche nousdeux connais actionverite chasse oreille statues bac temoignages ordre adeux quideux relais intrus histoire karaoke binomes pate serie apprendre motcache moment paires puzzle motsmeles".split(" ");
 JEUX.sort((a, b) => CLASSEMENT.indexOf(a.id) - CLASSEMENT.indexOf(b.id));

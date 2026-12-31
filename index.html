@@ -129,6 +129,18 @@ section{display:grid;gap:4px;margin-top:16px}section .jeux li{border-bottom:1px 
 .partie .grille{flex:1 1 auto;grid-auto-rows:minmax(64px,1fr)}
 .partie>.bas{position:sticky;bottom:0;background:var(--indigo);padding-top:8px}
 }
+.pour{color:var(--coton)}
+.jeux small b{color:var(--coton);font-weight:600}
+.alerte{border:2px solid var(--trait);border-radius:12px;padding:12px 16px;font-size:16px}
+.bilan{font-size:26px;letter-spacing:.08em;font-weight:700}
+.appris{line-height:1.75}.appris button{display:inline;min-height:0;padding:2px 6px;border-width:0 0 2px;border-radius:0;letter-spacing:-.08em;color:transparent}
+.reps .rate{border-color:var(--rouge);background:var(--rouge);color:#fff}
+.bougies{display:flex;justify-content:center;gap:14px;padding-top:26px}.bougies i{position:relative;width:12px;height:34px;border-radius:3px;background:var(--coton)}.bougies i::before{content:"";position:absolute;left:0;top:-21px;width:12px;height:18px;background:var(--or);border-radius:50% 50% 50% 50%/70% 70% 30% 30%}.bougies .eteinte{background:var(--trait)}.bougies .eteinte::before{display:none}
+.mot{display:flex;justify-content:center;gap:6px;font-size:clamp(24px,8vw,48px);font-weight:900;line-height:1.2}.mot span{flex:0 1 1.3em;text-align:center;border-bottom:4px solid var(--coton)}
+.clavier{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:auto}.clavier button{padding:0;min-height:48px}
+.memo{grid-template-columns:repeat(4,1fr)}.memo button{min-height:72px;font-size:14px}.memo .ndop{background-size:36px}.memo .ouvert,.memo .gagne{background:var(--coton);color:var(--deep);border-color:var(--coton)}.memo .gagne{background:var(--vert);border-color:var(--vert)}
+.lettres{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:100%;max-width:min(560px,68dvh);margin-inline:auto}.lettres button{padding:0;min-height:0;aspect-ratio:1;border-width:1px;border-radius:6px;font-size:clamp(16px,4.6vw,24px)}.lettres .gagne{background:var(--vert);color:var(--deep);border-color:var(--vert)}
+.vite.calme{background:none;color:inherit;padding:0}
 /* petit téléphone */
 @media screen and (max-width:359px){
 .langue button{font-size:14px;padding:6px 4px}
@@ -138,6 +150,7 @@ section{display:grid;gap:4px;margin-top:16px}section .jeux li{border-bottom:1px 
 @media (max-width:260px){dl div{grid-template-columns:1fr}.ligne,.langue{flex-wrap:wrap}}
 /* téléphone couché : boutons sous le pouce droit */
 @media screen and (orientation:landscape) and (max-height:500px){
+#app.partie:has(.clavier),#app.partie:has(.lettres){padding-right:24px}.clavier{grid-template-columns:repeat(13,1fr)}.clavier button{min-height:44px}.memo{grid-template-columns:repeat(5,1fr)}.lettres{max-width:66dvh}
 #app{max-width:none;padding-block:8px;padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
 #app.partie{gap:6px;padding-right:calc(220px + env(safe-area-inset-right))}
 .partie .langue{display:none}.partie .haut,.partie .retour{min-height:32px;padding:2px 0}
@@ -208,13 +221,14 @@ h1{font-size:52px}h2{font-size:30px}
 <body>
 <main id="app"><h1>On joue à quoi ?</h1><p>Chargement… / Loading…</p></main>
 <p id="annonce" class="cache" role="status"></p>
-<script src="contenu.js?v=7"></script>
-<script src="plus.js?v=7"></script>
-<script src="versets.js?v=7"></script>
-<script src="nouveaux.js?v=7"></script>
-<script src="camfranglais.js?v=7"></script>
-<script src="images.js?v=7"></script>
-<script src="jeux.js?v=7"></script>
-<script src="pages.js?v=7"></script>
+<script src="contenu.js?v=8"></script>
+<script src="plus.js?v=8"></script>
+<script src="versets.js?v=8"></script>
+<script src="nouveaux.js?v=8"></script>
+<script src="camfranglais.js?v=8"></script>
+<script src="images.js?v=8"></script>
+<script src="jeux.js?v=8"></script>
+<script src="solo.js?v=8"></script>
+<script src="pages.js?v=8"></script>
 </body>
 </html>
